@@ -229,6 +229,13 @@
       padding: 12px 16px; border-top: 1px solid var(--border); backdrop-filter: blur(8px);
       display: flex; justify-content: center; gap: 10px; z-index: 20;
     }
+    .pie-btn { background: var(--accent); color: #1c1917; border: none; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .pie-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); cursor: pointer; }
+    .pie-row .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+    .pie-row .nm { flex: 1; font-weight: 600; font-size: 14px; }
+    .pie-row .pc { font-weight: 700; font-size: 14px; }
+    .pie-row .tl { font-size: 12px; color: var(--muted); min-width: 92px; text-align: right; }
+    .pie-sub { display: flex; justify-content: space-between; padding: 6px 12px 6px 34px; font-size: 12px; color: var(--muted); }
     .btn-add {
       flex: 1; max-width: 315px; border: none; padding: 14px; border-radius: 12px;
       font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
@@ -355,7 +362,7 @@
 
   <div class="section-title">
     <span>VARLIKLARIM (+)</span>
-    <span style="font-size:11px; font-weight:400;">Kura tıklayarak fiyat düzenleyebilirsiniz</span>
+    <button class="pie-btn" onclick="openPie()">◔ Dağılım</button>
   </div>
   <div class="portfolio-list" id="assetList"></div>
 
@@ -437,6 +444,20 @@
       <input type="text" inputmode="decimal" id="rateSellInput" placeholder="Satış fiyatı (boş bırakılabilir)" onkeydown="if(event.key==='Enter')saveRate()" />
       <button class="save" onclick="saveRate()">Kaydet</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="pieModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Portföy Dağılımı</h3>
+      <button class="close-btn" onclick="closePie()">&times;</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" id="pieTab-this" onclick="setPieScope('this')">Bu portföy</div>
+      <div class="tab" id="pieTab-all" onclick="setPieScope('all')">Tüm portföyler</div>
+    </div>
+    <div class="rate-modal-body" id="pieBody"></div>
   </div>
 </div>
 
@@ -1673,35 +1694,45 @@
     return res;
   }
 
-  async function fetchRates() {
+  async function fetchRates(auto, attempt) {
+    attempt = attempt || 0;
     setStatus('Kurlar güncelleniyor...', '#f59e0b');
-    let rateOk = false, updatedCount = 0;
 
-    try {
-      const res = await fetch('https://finans.truncgil.com/today.json');
-      const data = await res.json();
-
-      catalog.forEach(item => {
-        for (const key of item.apiKeys) {
-          if (data[key] && data[key]['Alış']) {
-            const parsed = parseTR(data[key]['Alış']);
-            if (!isNaN(parsed) && parsed > 0) {
-              item.buy = parsed;
-              updatedCount++;
+    const ratesP = (async () => {
+      let ok = false, count = 0;
+      try {
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 15000);
+        let data;
+        try {
+          const res = await fetch('https://finans.truncgil.com/today.json', { signal: ctl.signal });
+          data = await res.json();
+        } finally { clearTimeout(tm); }
+        catalog.forEach(item => {
+          for (const key of item.apiKeys) {
+            if (data[key] && data[key]['Alış']) {
+              const parsed = parseTR(data[key]['Alış']);
+              if (!isNaN(parsed) && parsed > 0) { item.buy = parsed; count++; }
+              const sp = parseTR(data[key]['Satış']);
+              if (!isNaN(sp) && sp > 0) item.sell = sp;
+              const rawChg = String(data[key]['Değişim'] || '');
+              const cv = parseTR(rawChg.replace('-', ''));
+              if (rawChg && !isNaN(cv)) item.chg = rawChg.includes('-') ? -cv : cv;
             }
-            const sp = parseTR(data[key]['Satış']);
-            if (!isNaN(sp) && sp > 0) item.sell = sp;
-            const rawChg = String(data[key]['Değişim'] || '');
-            const cv = parseTR(rawChg.replace('-', ''));
-            if (rawChg && !isNaN(cv)) item.chg = rawChg.includes('-') ? -cv : cv;
           }
-        }
-      });
-      rateOk = true;
-    } catch (err) {}
+        });
+        ok = true;
+      } catch (err) {}
+      return { ok: ok, count: count };
+    })();
 
-    if (catalog.some(c => c.cat === 'stock')) setStatus('Hisse fiyatları alınıyor...', '#f59e0b');
-    const st = await fetchStockPrices();
+    const hasStock = catalog.some(c => c.cat === 'stock');
+    const stockP = hasStock ? fetchStockPrices().catch(() => ({ total: 1, updated: 0, err: '' })) : Promise.resolve({ total: 0, updated: 0, err: '' });
+    if (hasStock) setStatus('Kurlar ve hisse fiyatları alınıyor...', '#f59e0b');
+
+    const rr = await ratesP;
+    const st = await stockP;
+    const rateOk = rr.ok, updatedCount = rr.count;
 
     if (rateOk || st.updated) {
       saveState();
@@ -1715,7 +1746,76 @@
         : st.updated ? ` · ${st.updated}/${st.total} hisse güncellendi, kalanlar elle`
         : ` · hisse fiyatı çekilemedi${st.err ? ' (' + st.err + ')' : ''}, elle girilen fiyatlar kullanılıyor`;
     }
+    const failed = !rateOk || (st.total && st.updated < st.total);
+    // Uygulama açılışında ağ henüz hazır olmayabilir: başarısız olursa kendiliğinden en fazla 2 kez daha dener
+    if (auto && failed && attempt < 2) {
+      text += ' · yeniden denenecek...';
+      setStatus(text, '#f59e0b');
+      setTimeout(() => fetchRates(true, attempt + 1), attempt === 0 ? 3000 : 8000);
+      return;
+    }
     setStatus(text, (rateOk || st.updated) ? '#10b981' : '#94a3b8');
+  }
+
+
+  /* ================= PORTFÖY DAĞILIMI (PASTA) ================= */
+  let pieScope = 'this', pieOpenKey = null;
+  const PIE_CATS = [
+    { k: 'gold', n: 'Altın', c: '#f5c542' },
+    { k: 'silver', n: 'Gümüş', c: '#cbd5e1' },
+    { k: 'fx', n: 'Döviz', c: '#2dd4bf' },
+    { k: 'stock', n: 'Hisse', c: '#a78bfa' },
+    { k: 'tl', n: 'TL', c: '#60a5fa' }
+  ];
+  function openPie() { pieOpenKey = null; document.getElementById('pieModal').classList.add('active'); renderPie(); }
+  function closePie() { document.getElementById('pieModal').classList.remove('active'); }
+  function setPieScope(sc) {
+    pieScope = sc; pieOpenKey = null;
+    document.getElementById('pieTab-this').classList.toggle('active', sc === 'this');
+    document.getElementById('pieTab-all').classList.toggle('active', sc === 'all');
+    renderPie();
+  }
+  function pieToggle(k) { pieOpenKey = pieOpenKey === k ? null : k; renderPie(); }
+  function renderPie() {
+    const list = pieScope === 'all' ? pfState.list.reduce((a, p) => a.concat(p.entries), []) : entries;
+    const groups = {}; let total = 0, debt = 0;
+    list.forEach(e => {
+      const it = catalog.find(c => c.id === e.id);
+      if (!it) return;
+      const v = (parseFloat(e.qty) || 0) * it.buy;
+      if (e.type === 'debt') { debt += v; return; }
+      if (v <= 0) return;
+      const k = it.id === 'GUMUS' ? 'silver' : it.cat;
+      const g = groups[k] || (groups[k] = { sum: 0, items: {} });
+      g.sum += v; total += v;
+      const row = g.items[it.id] || (g.items[it.id] = { name: it.name, qty: 0, sum: 0 });
+      row.qty += parseFloat(e.qty) || 0; row.sum += v;
+    });
+    const body = document.getElementById('pieBody');
+    if (total <= 0) { body.innerHTML = '<div class="empty-state">Dağılım için önce varlık ekleyin.</div>'; return; }
+    const cats = PIE_CATS.filter(c => groups[c.k]).sort((a, b) => groups[b.k].sum - groups[a.k].sum);
+    const R = 70, C = 2 * Math.PI * R;
+    let acc = 0, circles = '';
+    cats.forEach(c => {
+      const len = groups[c.k].sum / total * C;
+      circles += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${c.c}" stroke-width="${pieOpenKey === c.k ? 34 : 28}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)" onclick="pieToggle('${c.k}')" style="cursor:pointer"/>`;
+      acc += len;
+    });
+    const pctF = v => (v / total * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + '%';
+    let html = `<svg viewBox="0 0 200 200" style="width:230px;max-width:70%;align-self:center;display:block">${circles}
+      <text x="100" y="94" text-anchor="middle" fill="#94a3b8" font-size="10">Toplam varlık</text>
+      <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${formatTL(total)}</text></svg>`;
+    cats.forEach(c => {
+      const g = groups[c.k];
+      html += `<div class="pie-row" onclick="pieToggle('${c.k}')"><span class="dot" style="background:${c.c}"></span><span class="nm">${c.n}</span><span class="pc">${pctF(g.sum)}</span><span class="tl">${formatTL(g.sum)}</span></div>`;
+      if (pieOpenKey === c.k) {
+        Object.keys(g.items).map(id => g.items[id]).sort((a, b) => b.sum - a.sum).forEach(r => {
+          html += `<div class="pie-sub"><span>${r.name} · ${r.qty.toLocaleString('tr-TR', { maximumFractionDigits: 4 })}</span><span>${pctF(r.sum)} · ${formatTL(r.sum)}</span></div>`;
+        });
+      }
+    });
+    if (debt > 0) html += `<div class="pie-row" style="background:rgba(239,68,68,.12);cursor:default"><span class="dot" style="background:#ef4444"></span><span class="nm">Borç (pastaya dahil değil)</span><span class="tl" style="color:#ef4444">-${formatTL(debt)}</span></div>`;
+    body.innerHTML = html;
   }
 
   /* ================= GÜVENLİK: PIN + PARMAK İZİ ================= */
@@ -1801,7 +1901,7 @@
     const b = bioPlugin();
     if (!b) return false;
     try {
-      await b.internalAuthenticate({ reason: 'Zekat Takip kilidini açın', androidTitle: 'Zekat Takip', androidSubtitle: 'Parmak izinizi okutun', cancelTitle: 'PIN kullan', allowDeviceCredential: false });
+      await b.internalAuthenticate({ reason: 'Portföy Takip kilidini açın', androidTitle: 'Portföy Takip', androidSubtitle: 'Parmak izinizi okutun', cancelTitle: 'PIN kullan', allowDeviceCredential: false });
       return true;
     } catch (e) { return false; }
   }
@@ -1813,7 +1913,7 @@
       case 'setup2': case 'new2': return ['PIN\'i tekrar girin', 'Aynı PIN\'i bir kez daha girin.'];
       case 'verify': return ['Mevcut PIN', 'PIN değiştirmek için önce mevcut PIN\'i girin.'];
       case 'new1': return ['Yeni PIN', 'Yeni ' + PIN_LEN + ' haneli PIN\'i girin.'];
-      default: return ['PIN girin', 'Zekat Takip kilitli'];
+      default: return ['PIN girin', 'Portföy Takip kilitli'];
     }
   }
 
@@ -2024,7 +2124,7 @@
   if (pinSet()) lockApp(); else showLock('setup1', false);
 
   renderAll();
-  fetchRates();
+  fetchRates(true);
 </script>
 </body>
 </html>

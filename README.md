@@ -1,4 +1,4 @@
-# Zekat Takip (Android APK projesi)
+# Portföy Takip (Android APK projesi)
 
 Portföy, borç ve zekat takibi. Tek sayfalık web uygulaması (`www/index.html`) Capacitor ile Android uygulamasına çevrilir.
 APK'yı GitHub kendisi derler, bilgisayarınıza Android Studio kurmanız gerekmez.
@@ -17,7 +17,7 @@ APK'yı GitHub kendisi derler, bilgisayarınıza Android Studio kurmanız gerekm
    ```
 
 3. GitHub'da depoya girin, **Actions** sekmesinde **APK derle** çalışmasını açın. Yaklaşık 5-10 dakika sürer.
-4. Çalışma bitince sayfanın altındaki **Artifacts** bölümünden **Zekat-Takip-APK** dosyasını indirin. Zip içinden `app-release.apk` çıkar.
+4. Çalışma bitince sayfanın altındaki **Artifacts** bölümünden **Portfoy-Takip-APK** dosyasını indirin. Zip içinden `app-release.apk` çıkar.
 5. APK'yı telefona aktarın ve kurun. Telefon "bilinmeyen kaynaklardan kurulum" izni isteyebilir, Play Protect uyarısında "yine de yükle" deyin.
 6. Uygulamayı ilk açışınızda 4 haneli PIN belirleyin. **Ayarlar** sekmesinden parmak izini açabilirsiniz.
 
