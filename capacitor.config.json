@@ -1,0 +1,11 @@
+{
+  "appId": "com.zekat.takip",
+  "appName": "Zekat Takip",
+  "webDir": "www",
+  "backgroundColor": "#1a2640",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

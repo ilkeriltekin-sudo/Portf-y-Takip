@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portföy & Borç Takip - Canlı Altın, Döviz & TL</title>
+  <style>
+    :root {
+      --bg: #1a2640;
+      --card: #293857;
+      --card-hover: #364a70;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #425680;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
+
+    header {
+      background: linear-gradient(135deg, #2b3c60 0%, #1a2640 100%);
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner { max-width: 650px; margin: 0 auto; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .app-title { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+    .refresh-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:hover { background: var(--card-hover); }
+
+    .total-box {
+      background: var(--card); padding: 16px; border-radius: 14px; border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .total-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .total-amount { font-size: 30px; font-weight: 800; color: #fff; margin: 4px 0 10px; }
+    
+    .summary-row {
+      display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 13px; gap: 10px;
+    }
+    .sum-item { display: flex; flex-direction: column; }
+    .sum-item span { font-size: 11px; color: var(--muted); }
+    .sum-item strong.pos { color: var(--green); font-size: 15px; }
+    .sum-item strong.neg { color: var(--red); font-size: 15px; }
+    .last-update { font-size: 11px; color: var(--green); margin-top: 8px; }
+
+    .zekat-box { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; padding: 16px; margin-bottom: 6px; }
+    .zekat-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .zekat-head b { color: var(--accent); font-size: 14px; letter-spacing: .5px; }
+    .seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg button { background: none; border: none; color: var(--muted); padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg button.on { background: var(--accent); color: #1c1917; }
+    .z-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: var(--muted); gap: 10px; }
+    .z-row strong { color: #fff; text-align: right; }
+    .z-result { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--bg); text-align: center; }
+    .z-result .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+    .z-result .amt { font-size: 26px; font-weight: 800; margin-top: 2px; }
+    .z-result .amt.ok { color: var(--accent); }
+    .z-result .amt.no { color: var(--muted); }
+    .z-result .msg { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .z-note { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .rate-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .rate-modal-body input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 16px; }
+    .rate-modal-body input:focus { outline: none; border-color: var(--accent); }
+    .rate-modal-body .save { background: var(--accent); color: #1c1917; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
+
+    .pf-bar { display: flex; gap: 8px; align-items: center; overflow-x: auto; padding-bottom: 12px; }
+    .pf-chip { flex: none; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pf-chip.on { background: var(--accent); border-color: var(--accent); color: #1c1917; }
+    .pf-icon { flex: none; background: var(--card); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .pf-icon:hover, .pf-chip:hover { border-color: var(--accent); }
+    .rate-modal-body .danger { background: rgba(239,68,68,.15); color: var(--red); border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .rate-modal-body .hint { font-size: 12px; color: var(--muted); }
+
+    .pf-chip.rates { border-style: dashed; }
+    .pf-chip.rates.on { border-style: solid; }
+    .rv-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .rv-top .rate-status { font-size: 12px; color: var(--muted); }
+    .rv-search { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 14px; margin-bottom: 6px; }
+    .rv-search:focus { outline: none; border-color: var(--accent); }
+    .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tile { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 8px 7px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .tile:hover { border-color: #fff; }
+    .tile.up { background: linear-gradient(160deg, #4ade80, #22c55e); border-color: #86efac; box-shadow: 0 2px 10px rgba(34,197,94,.35); }
+    .tile.down { background: linear-gradient(160deg, #fb7185, #ef4444); border-color: #fda4af; box-shadow: 0 2px 10px rgba(239,68,68,.35); }
+    .tile .t-sym { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile .t-name { font-size: 10px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+    .tile.up .t-sym, .tile.down .t-sym, .tile.up .t-line b, .tile.down .t-line b, .tile.up .t-line b.buy, .tile.down .t-line b.buy { color: #0b1220; }
+    .tile.up .t-name, .tile.down .t-name, .tile.up .t-line span, .tile.down .t-line span { color: rgba(11,18,32,.72); }
+    .tile .t-line { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 11px; }
+    .tile .t-line span { color: var(--muted); font-size: 9px; flex: none; }
+    .tile .t-line b { color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile .t-line b.buy { color: var(--accent); }
+    .tile .t-line b.na { color: var(--muted); font-weight: 400; }
+    .tile .t-chg { font-size: 12px; font-weight: 800; text-align: right; margin-top: 2px; color: var(--muted); }
+    .tile.up .t-chg, .tile.down .t-chg { color: #0b1220; font-size: 13px; }
+    @media (max-width: 340px) { .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .rate-modal-body label { font-size: 12px; color: var(--muted); margin-bottom: -6px; }
+
+    .rate-modal-body { overflow-y: auto; }
+    .rate-modal-body input, .rate-modal-body select { color-scheme: dark; }
+    .rate-modal-body select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 15px; }
+    .rate3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .rate3 label { display: block; margin-bottom: 4px; }
+    .rate3 input { padding: 10px 8px; font-size: 14px; }
+    .zt-preview { background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--text); line-height: 1.5; }
+    .zt-err { color: var(--red); font-size: 12px; min-height: 14px; }
+
+    .zt-box { background: var(--card); border: 1px solid var(--border); border-left: 4px solid #38bdf8; border-radius: 14px; padding: 16px; margin: 14px 0 6px; }
+    .zt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .zt-head b { color: #38bdf8; font-size: 14px; letter-spacing: .5px; }
+    .zt-sum { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+    .zt-sum .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+    .zt-sum .big { font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .zt-sum .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .zt-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+    .zt-actions button { flex: 1; border: none; border-radius: 10px; padding: 11px 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .zt-btn-period { background: #38bdf8; color: #082f49; }
+    .zt-btn-pay { background: var(--green); color: #052e16; }
+    .zp-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .zp-card.done { border-color: #166534; }
+    .zp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .zp-head b { font-size: 15px; color: #fff; }
+    .zp-head span { font-size: 12px; color: var(--muted); }
+    .zp-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(245,158,11,.18); color: var(--accent); }
+    .zp-card.done .zp-badge { background: rgba(16,185,129,.18); color: var(--green); }
+    .zp-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; padding: 3px 0; color: var(--muted); gap: 10px; }
+    .zp-row strong { color: #fff; text-align: right; }
+    .zp-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    .zp-row .rem { color: var(--accent); }
+    .zp-card.done .zp-row .rem { color: var(--green); }
+    .zp-bar { height: 7px; border-radius: 4px; background: var(--border); margin: 8px 0 6px; overflow: hidden; }
+    .zp-bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
+    .zp-pays { margin-top: 6px; border-top: 1px solid var(--border); }
+    .zp-pay { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .zp-pay:last-child { border-bottom: none; }
+    .zp-pay .d { color: var(--muted); flex: none; }
+    .zp-pay .v { color: #fff; font-weight: 600; text-align: right; min-width: 0; }
+    .zp-pay .v small { display: block; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+    .zp-x { flex: none; background: rgba(239,68,68,.15); color: var(--red); border: none; border-radius: 6px; min-width: 26px; height: 26px; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0 6px; }
+    .zp-x.arm { background: var(--red); color: #fff; }
+    .zp-del { margin-top: 8px; background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 6px 10px; font-size: 11px; cursor: pointer; }
+    .zp-del.arm { border-color: var(--red); color: var(--red); }
+    .zt-empty { font-size: 13px; color: var(--muted); text-align: center; padding: 14px 6px; line-height: 1.5; }
+
+    .nav { display: flex; gap: 4px; margin-bottom: 12px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 10px 2px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .nav button.on { background: var(--accent); color: #1c1917; }
+    .za-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); cursor: pointer; }
+    .za-row .n { font-size: 14px; font-weight: 700; color: #fff; }
+    .za-row .v { font-size: 13px; font-weight: 700; color: var(--accent); text-align: right; }
+    .za-row .v small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+    .bk-text { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 10px; font-size: 11px; font-family: monospace; resize: vertical; margin: 8px 0; }
+    #bkFile { display: block; margin: 8px 0; color: var(--muted); font-size: 12px; max-width: 100%; }
+    .zp-mv { flex: none; background: rgba(56,189,248,.15); color: #38bdf8; border: none; border-radius: 6px; min-width: 26px; height: 26px; font-size: 13px; cursor: pointer; padding: 0 6px; }
+
+    body.locked > header, body.locked > .container, body.locked > .bottom-bar,
+    body.cover > header, body.cover > .container, body.cover > .bottom-bar { display: none !important; }
+    #lockScreen { display: none; position: fixed; inset: 0; z-index: 300; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+    body.locked #lockScreen { display: flex; }
+    .lk-icon { font-size: 40px; margin-bottom: 8px; }
+    .lk-title { font-size: 20px; font-weight: 800; color: #fff; text-align: center; }
+    .lk-sub { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: center; max-width: 300px; line-height: 1.4; min-height: 18px; }
+    .lk-dots { display: flex; gap: 16px; margin: 22px 0 8px; }
+    .lk-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); display: block; transition: background .1s; }
+    .lk-dots i.on { background: var(--accent); border-color: var(--accent); }
+    .lk-dots.shake { animation: lkshake .35s; }
+    @keyframes lkshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
+    .lk-msg { font-size: 13px; color: var(--red); min-height: 20px; text-align: center; margin-bottom: 10px; }
+    .lk-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; margin-top: 6px; }
+    .lk-pad button { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: #fff; font-size: 26px; font-weight: 600; cursor: pointer; }
+    .lk-pad button:active { background: var(--card-hover); }
+    .lk-pad button.ghost { background: none; border: none; font-size: 22px; color: var(--muted); }
+    .lk-pad button:disabled { opacity: .35; }
+    .lk-cancel { margin-top: 18px; background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 8px 14px; }
+
+    .container { padding: 16px; max-width: 650px; margin: 0 auto; }
+
+    .section-title {
+      font-size: 13px; color: var(--muted); margin: 18px 0 10px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.5px;
+    }
+
+    .portfolio-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .item-card.debt-card { border-left: 4px solid var(--red); }
+    .item-card.asset-card { border-left: 4px solid var(--green); }
+    
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-rate { font-size: 12px; color: var(--muted); margin-top: 3px; cursor: pointer; text-decoration: underline dotted; }
+    .item-rate span { color: var(--accent); font-weight: 600; }
+
+    .item-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-input {
+      width: 90px; background: var(--bg); border: 1px solid var(--border); color: #fff;
+      padding: 8px; border-radius: 8px; font-size: 15px; font-weight: 600; text-align: right;
+    }
+    .qty-input:focus { outline: none; border-color: var(--accent); }
+    .item-total { text-align: right; min-width: 100px; }
+    .item-tl { font-size: 15px; font-weight: 700; color: var(--green); }
+    .debt-card .item-tl { color: var(--red); }
+    .del-btn {
+      background: rgba(239, 68, 68, 0.15); color: var(--red); border: none;
+      width: 30px; height: 30px; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .del-btn:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .empty-state {
+      text-align: center; padding: 24px 16px; color: var(--muted); background: var(--card);
+      border-radius: 12px; border: 1px dashed var(--border); font-size: 13px; line-height: 1.5;
+    }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(26, 38, 64, 0.95);
+      padding: 12px 16px; border-top: 1px solid var(--border); backdrop-filter: blur(8px);
+      display: flex; justify-content: center; gap: 10px; z-index: 20;
+    }
+    .btn-add {
+      flex: 1; max-width: 315px; border: none; padding: 14px; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-add:hover { opacity: 0.9; }
+    .btn-asset { background: var(--green); color: #052e16; }
+    .btn-debt { background: var(--red); color: #fff; }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal.active { display: flex; }
+    @media (min-width: 650px) {
+      .modal { align-items: center; }
+      .modal-content { border-radius: 16px !important; border: 1px solid var(--border); }
+    }
+    .modal-content {
+      background: var(--bg); width: 100%; max-width: 600px; max-height: 85vh;
+      border-radius: 20px 20px 0 0; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h3 { font-size: 16px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 26px; cursor: pointer; line-height: 1; }
+    .search-box { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+    .search-box input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: #fff; font-size: 14px;
+    }
+    .search-box input:focus { outline: none; border-color: var(--accent); }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .tab {
+      flex: 1; padding: 12px 4px; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .asset-list { overflow-y: auto; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .asset-option {
+      background: var(--card); padding: 12px 14px; border-radius: 10px; display: flex;
+      justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid transparent;
+    }
+    .asset-option:hover { border-color: var(--accent); }
+    .asset-opt-price { font-weight: 700; color: var(--accent); font-size: 14px; }
+  </style>
+</head>
+<body class="locked">
+
+<div id="lockScreen">
+  <div class="lk-icon">🔒</div>
+  <div class="lk-title" id="lkTitle">PIN girin</div>
+  <div class="lk-sub" id="lkSub"></div>
+  <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="lk-msg" id="lkMsg"></div>
+  <div class="lk-pad" id="lkPad"></div>
+  <button class="lk-cancel" id="lkCancel" style="display:none" onclick="cancelLock()">Vazgeç</button>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="app-title">PORTFÖY & BORÇ TAKİP</div>
+      <button class="refresh-btn" onclick="fetchRates()">↻ Kurları Güncelle</button>
+    </div>
+    <div class="total-box" id="totalBox">
+      <div class="total-label">Net Varlık Durumu (Varlık - Borç)</div>
+      <div class="total-amount" id="netTotal">0,00 ₺</div>
+      <div class="summary-row">
+        <div class="sum-item">
+          <span>Toplam Varlık (+)</span>
+          <strong class="pos" id="totalAssets">0,00 ₺</strong>
+        </div>
+        <div class="sum-item" style="text-align:right;">
+          <span>Toplam Borç (-)</span>
+          <strong class="neg" id="totalDebts">0,00 ₺</strong>
+        </div>
+      </div>
+      <div class="last-update" id="statusText">Serbest piyasa alış fiyatları aktif</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav" id="mainNav"></div>
+  <div class="pf-bar" id="pfBar"></div>
+
+  <div id="ratesView">
+    <div class="rv-top">
+      <div class="rate-status" id="ratesStatus">Kayıtlı kurlar</div>
+      <button class="refresh-btn" onclick="fetchRates()">↻ Güncelle</button>
+    </div>
+    <input type="text" class="rv-search" id="ratesSearch" placeholder="Kur ara (örn: Gram, Dolar, Euro)..." oninput="renderRatesList()" />
+    <div id="ratesList"></div>
+    <div class="z-note">Fiyatlar serbest piyasa alış fiyatlarıdır. Bir kura dokunarak fiyatı elle düzenleyebilirsiniz. Değişiklik tüm portföylere yansır.</div>
+  </div>
+
+  <div id="zekatView">
+    <div id="ztAll"></div>
+  <div class="zekat-box">
+    <div class="zekat-head">
+      <b id="zHesapTitle">ZEKAT HESABI</b>
+      <div class="seg">
+        <button id="nisab-gold" onclick="setNisab('gold')">Altın nisabı</button>
+        <button id="nisab-silver" onclick="setNisab('silver')">Gümüş nisabı</button>
+      </div>
+    </div>
+    <div class="z-row"><span>Zekata esas net varlık</span><strong id="zBase">0,00 ₺</strong></div>
+    <div class="z-row"><span id="zNisabLabel">Nisab</span><strong id="zNisab">0,00 ₺</strong></div>
+    <div class="z-result">
+      <div class="lbl">Ödenecek zekat (%2,5)</div>
+      <div class="amt no" id="zAmount">0,00 ₺</div>
+      <div class="msg" id="zMsg"></div>
+    </div>
+    <div class="z-note">Nisab: 80,18 gr has altın veya 595 gr gümüş değeri. Zekat için malın nisaba ulaşıp üzerinden bir yıl (hevl) geçmesi gerekir. Borçların tamamı düşülür; vadesi gelmemiş borçlar için ilim ehline danışın. Bu hesap bilgilendirme amaçlıdır.</div>
+  </div>
+
+  <div class="zt-box" id="ztBox"></div>
+  </div>
+
+  <div id="pfView">
+
+  <div class="section-title">
+    <span>VARLIKLARIM (+)</span>
+    <span style="font-size:11px; font-weight:400;">Kura tıklayarak fiyat düzenleyebilirsiniz</span>
+  </div>
+  <div class="portfolio-list" id="assetList"></div>
+
+  <div class="section-title" style="margin-top:26px;">
+    <span>BORÇLARIM (-)</span>
+    <span style="font-size:11px; font-weight:400;">TL, Altın veya Döviz borcu</span>
+  </div>
+  <div class="portfolio-list" id="debtList"></div>
+  </div>
+
+  <div id="backupView">
+    <div class="zt-box" style="border-left-color:#a78bfa; margin-top:0">
+      <div class="zt-head"><b>GÜVENLİK</b></div>
+      <div class="z-note" style="margin:0 0 10px">Uygulama arka plana alındıktan 1 dakika sonra kendiliğinden kilitlenir. PIN'i unutursanız sıfırlama yoktur: uygulamayı silip yedekten geri yüklemeniz gerekir. Yedek metni şifresizdir, güvenli bir yerde saklayın.</div>
+      <div class="zt-actions">
+        <button class="zt-btn-period" onclick="changePin()">PIN değiştir</button>
+        <button class="zt-btn-pay" onclick="lockApp()">Şimdi kilitle</button>
+      </div>
+      <button class="zp-del" id="bioBtn" style="display:none" onclick="toggleBio()"></button>
+      <div class="zt-err" id="secMsg"></div>
+    </div>
+    <div class="zt-box" style="border-left-color:var(--green)">
+      <div class="zt-head"><b>VERİLERİ YEDEKLE</b></div>
+      <div class="z-note" style="margin:0 0 10px">Portföyler, varlık ve borçlar, zekat dönemleri, ödemeler ve kurlar tek bir yedekte toplanır. Yedeği kopyalayıp bir not uygulamasına veya kendinize mesaj olarak saklayabilirsiniz.</div>
+      <div class="zt-actions">
+        <button class="zt-btn-pay" onclick="exportCopy()">Yedeği kopyala</button>
+        <button class="zt-btn-period" onclick="exportFile()">Dosya olarak kaydet</button>
+      </div>
+      <textarea id="bkOut" class="bk-text" rows="4" readonly></textarea>
+      <div class="zt-err" id="bkOutMsg" style="color:var(--green)"></div>
+    </div>
+    <div class="zt-box" style="border-left-color:var(--accent)">
+      <div class="zt-head"><b>YEDEKTEN GERİ YÜKLE</b></div>
+      <div class="z-note" style="margin:0 0 6px">Dikkat: geri yükleme şu anki tüm verilerin yerine geçer.</div>
+      <textarea id="bkIn" class="bk-text" rows="4" placeholder="Yedek metnini buraya yapıştırın veya aşağıdan dosya seçin"></textarea>
+      <input type="file" id="bkFile" accept=".json,application/json,text/plain" onchange="importFileChosen(this)" />
+      <button class="zp-del" onclick="armDelete(this, importRestore, 'Eminim, geri yükle')">Geri yükle</button>
+      <div class="zt-err" id="bkInMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button class="btn-add btn-asset" onclick="openModal('asset')">+ Varlık Ekle</button>
+  <button class="btn-add btn-debt" onclick="openModal('debt')">- Borç Ekle</button>
+</div>
+
+<!-- Seçim Modalı -->
+<div class="modal" id="itemModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Varlık Seçin</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Ara (örn: TL, Çeyrek, Gram, Dolar, THYAO)..." onkeyup="renderModalList()" />
+    </div>
+    <div class="tabs">
+      <div class="tab active" id="tab-all" onclick="setTab('all')">Tümü</div>
+      <div class="tab" id="tab-tl" onclick="setTab('tl')">TL</div>
+      <div class="tab" id="tab-gold" onclick="setTab('gold')">Altın & Gümüş</div>
+      <div class="tab" id="tab-fx" onclick="setTab('fx')">Döviz</div>
+      <div class="tab" id="tab-stock" onclick="setTab('stock')">Hisse</div>
+    </div>
+    <div class="asset-list" id="modalItemList"></div>
+  </div>
+</div>
+
+<div class="modal" id="rateModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="rateTitle">Fiyat düzenle</h3>
+      <button class="close-btn" onclick="closeRate()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <label for="rateInput">Alış (TL)</label>
+      <input type="text" inputmode="decimal" id="rateInput" placeholder="Alış fiyatı" onkeydown="if(event.key==='Enter')saveRate()" />
+      <label for="rateSellInput">Satış (TL)</label>
+      <input type="text" inputmode="decimal" id="rateSellInput" placeholder="Satış fiyatı (boş bırakılabilir)" onkeydown="if(event.key==='Enter')saveRate()" />
+      <button class="save" onclick="saveRate()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pfModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="pfTitle">Portföy</h3>
+      <button class="close-btn" onclick="closePf()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <input type="text" id="pfInput" maxlength="30" placeholder="Portföy adı (örn: Ev, Dükkan, Eşim)" onkeydown="if(event.key==='Enter')savePf()" />
+      <div class="hint" id="pfHint"></div>
+      <button class="save" onclick="savePf()">Kaydet</button>
+      <button class="danger" id="pfDelete" onclick="deletePf()">Bu portföyü sil</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="periodModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Ramazan dönemi başlat</h3>
+      <button class="close-btn" onclick="closePeriod()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <label for="perName">Dönem adı</label>
+      <input type="text" id="perName" maxlength="30" />
+      <label for="perDate">1 Ramazan tarihi</label>
+      <input type="date" id="perDate" />
+      <div class="zt-preview" id="perSnap"></div>
+      <label for="perTL">Bu dönemin zekatı (₺) — değiştirebilirsiniz</label>
+      <input type="text" inputmode="decimal" id="perTL" oninput="updPeriodPreview()" />
+      <label for="perUnit">Zekatı hangi birimde tutalım?</label>
+      <select id="perUnit" onchange="onPerUnit()">
+        <option value="GRAM">Altın (gram)</option>
+        <option value="USD">Dolar ($)</option>
+        <option value="EUR">Euro (€)</option>
+      </select>
+      <label for="perRate" id="perRateLbl">Kur (₺)</label>
+      <input type="text" inputmode="decimal" id="perRate" oninput="updPeriodPreview()" />
+      <div class="zt-preview" id="perPrev"></div>
+      <div class="zt-err" id="perErr"></div>
+      <button class="save" onclick="savePeriod()">Dönemi başlat</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="payModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Zekat ödemesi ekle</h3>
+      <button class="close-btn" onclick="closePay()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <label for="payDate">Tarih</label>
+      <input type="date" id="payDate" />
+      <label for="payQty">Ödenen miktar</label>
+      <input type="text" inputmode="decimal" id="payQty" placeholder="Miktar" oninput="updPayPreview()" />
+      <label for="payUnit">Miktarın birimi</label>
+      <select id="payUnit" onchange="updPayPreview()">
+        <option value="TRY">Türk Lirası (₺)</option>
+        <option value="GRAM">Gram altın</option>
+        <option value="USD">Dolar ($)</option>
+        <option value="EUR">Euro (€)</option>
+      </select>
+      <label for="paySel">Hangi döneme sayılsın?</label>
+      <select id="paySel" onchange="updPayPreview()"></select>
+      <label>O günkü kurlar (₺) — gerekirse düzeltin</label>
+      <div class="rate3">
+        <div><label for="payR_GRAM">Gram altın</label><input type="text" inputmode="decimal" id="payR_GRAM" oninput="updPayPreview()" /></div>
+        <div><label for="payR_USD">Dolar</label><input type="text" inputmode="decimal" id="payR_USD" oninput="updPayPreview()" /></div>
+        <div><label for="payR_EUR">Euro</label><input type="text" inputmode="decimal" id="payR_EUR" oninput="updPayPreview()" /></div>
+      </div>
+      <label for="payNote">Not (isteğe bağlı)</label>
+      <input type="text" id="payNote" maxlength="60" placeholder="örn: Ocak ödemesi, Ahmet'e" />
+      <div class="zt-preview" id="payPrev"></div>
+      <div class="zt-err" id="payErr"></div>
+      <button class="save" onclick="savePay()">Ödemeyi kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="stockModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Hisse tanımla</h3>
+      <button class="close-btn" onclick="closeStock()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <label for="stkSym">Hisse kodu (BIST)</label>
+      <input type="text" id="stkSym" maxlength="12" placeholder="örn: THYAO" autocapitalize="characters" />
+      <label for="stkName">Şirket adı (isteğe bağlı)</label>
+      <input type="text" id="stkName" maxlength="30" placeholder="örn: Türk Hava Yolları" />
+      <label for="stkPrice">Güncel fiyat (₺)</label>
+      <input type="text" inputmode="decimal" id="stkPrice" placeholder="Hisse başına fiyat" onkeydown="if(event.key==='Enter')saveStock()" />
+      <div class="hint" style="font-size:12px;color:var(--muted)">Fiyatı sonra karta dokunarak güncelleyebilirsiniz. İnternet varsa uygulama fiyatı kendiliğinden çekmeyi dener, çekemezse elle girdiğiniz fiyat kalır.</div>
+      <div class="zt-err" id="stkErr"></div>
+      <button class="save" onclick="saveStock()">Kaydet ve ekle</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="moveModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Ödemeyi taşı</h3>
+      <button class="close-btn" onclick="closeMove()">&times;</button>
+    </div>
+    <div class="rate-modal-body">
+      <div class="zt-preview" id="moveInfo"></div>
+      <label for="moveSel">Hangi döneme sayılsın?</label>
+      <select id="moveSel" onchange="updMovePreview()"></select>
+      <div class="zt-preview" id="movePrev"></div>
+      <button class="save" onclick="saveMove()">Taşı</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_CATALOG = [
+    // TÜRK LİRASI
+    { id: 'TRY', name: 'Türk Lirası (TL)', cat: 'tl', buy: 1.00, apiKeys: [] },
+
+    // ALTIN & GÜMÜŞ
+    { id: 'HAS', name: 'Has Altın (24 Ayar)', cat: 'gold', buy: 6261.00, apiKeys: ['has-altin'] },
+    { id: 'GRAM', name: 'Gram Altın', cat: 'gold', buy: 6230.56, apiKeys: ['gram-altin'] },
+    { id: 'A22', name: '22 Ayar Bilezik / Altın', cat: 'gold', buy: 5713.39, apiKeys: ['22-ayar-bilezik'] },
+    { id: 'A18', name: '18 Ayar Altın', cat: 'gold', buy: 4490.00, apiKeys: ['18-ayar-altin'] },
+    { id: 'A14', name: '14 Ayar Altın', cat: 'gold', buy: 3523.00, apiKeys: ['14-ayar-altin'] },
+    { id: 'CEYREK', name: 'Çeyrek Altın', cat: 'gold', buy: 10208.00, apiKeys: ['ceyrek-altin'] },
+    { id: 'YARIM', name: 'Yarım Altın', cat: 'gold', buy: 20224.00, apiKeys: ['yarim-altin'] },
+    { id: 'TAM', name: 'Tam Altın (Tek Lira)', cat: 'gold', buy: 40260.00, apiKeys: ['tam-altin'] },
+    { id: 'CUMHURIYET', name: 'Cumhuriyet Altını', cat: 'gold', buy: 41772.00, apiKeys: ['cumhuriyet-altini'] },
+    { id: 'ATA', name: 'Ata Altın / Lira', cat: 'gold', buy: 41512.00, apiKeys: ['ata-altin'] },
+    { id: 'GREMSE', name: 'Gremse Altın (2.5\'luk)', cat: 'gold', buy: 100493.00, apiKeys: ['gremse-altin'] },
+    { id: 'RESAT', name: 'Reşat Altın', cat: 'gold', buy: 42437.45, apiKeys: ['resat-altin'] },
+    { id: 'GUMUS', name: 'Gümüş (Gram)', cat: 'gold', buy: 73.23, apiKeys: ['gumus'] },
+
+    // DÖVİZLER
+    { id: 'USD', name: 'Amerikan Doları (USD)', cat: 'fx', buy: 50.9439, apiKeys: ['USD'] },
+    { id: 'EUR', name: 'Euro (EUR)', cat: 'fx', buy: 54.9714, apiKeys: ['EUR'] },
+    { id: 'GBP', name: 'İngiliz Sterlini (GBP)', cat: 'fx', buy: 65.6630, apiKeys: ['GBP'] },
+    { id: 'CHF', name: 'İsviçre Frangı (CHF)', cat: 'fx', buy: 59.2160, apiKeys: ['CHF'] },
+    { id: 'SAR', name: 'Suudi Arabistan Riyali (SAR)', cat: 'fx', buy: 13.4530, apiKeys: ['SAR'] },
+    { id: 'JPY', name: 'Japon Yeni (JPY)', cat: 'fx', buy: 0.3110, apiKeys: ['JPY'] },
+    { id: 'CAD', name: 'Kanada Doları (CAD)', cat: 'fx', buy: 35.3580, apiKeys: ['CAD'] },
+    { id: 'AUD', name: 'Avustralya Doları (AUD)', cat: 'fx', buy: 32.6590, apiKeys: ['AUD'] },
+    { id: 'AZN', name: 'Azerbaycan Manatı (AZN)', cat: 'fx', buy: 30.0037, apiKeys: ['AZN'] },
+    { id: 'RUB', name: 'Rus Rublesi (RUB)', cat: 'fx', buy: 0.6116, apiKeys: ['RUB'] },
+    { id: 'CNY', name: 'Çin Yuanı (CNY)', cat: 'fx', buy: 7.6464, apiKeys: ['CNY'] },
+    { id: 'KWD', name: 'Kuveyt Dinarı (KWD)', cat: 'fx', buy: 164.0074, apiKeys: ['KWD'] },
+    { id: 'AED', name: 'BAE Dirhemi (AED)', cat: 'fx', buy: 13.8887, apiKeys: ['AED'] },
+    { id: 'QAR', name: 'Katar Riyali (QAR)', cat: 'fx', buy: 14.0274, apiKeys: ['QAR'] },
+    { id: 'NOK', name: 'Norveç Kronu (NOK)', cat: 'fx', buy: 5.1430, apiKeys: ['NOK'] },
+    { id: 'SEK', name: 'İsveç Kronu (SEK)', cat: 'fx', buy: 4.9154, apiKeys: ['SEK'] },
+    { id: 'DKK', name: 'Danimarka Kronu (DKK)', cat: 'fx', buy: 7.3839, apiKeys: ['DKK'] },
+    { id: 'BGN', name: 'Bulgar Levası (BGN)', cat: 'fx', buy: 28.2272, apiKeys: ['BGN'] },
+    { id: 'GEL', name: 'Gürcü Larisi (GEL)', cat: 'fx', buy: 19.7012, apiKeys: ['GEL'] }
+  ];
+
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  let catalog = load('pf_catalog_v2', DEFAULT_CATALOG);
+  const MAX_PF = 3;
+  const DEFAULT_ENTRIES = [
+    { uid: 1, type: 'asset', id: 'GRAM', qty: 10 },
+    { uid: 2, type: 'asset', id: 'TRY', qty: 15000 },
+    { uid: 3, type: 'debt', id: 'TRY', qty: 5000 }
+  ];
+  let pfState = load('pf_portfolios_v3', null);
+  if (!pfState || !Array.isArray(pfState.list) || !pfState.list.length) {
+    pfState = { active: 1, nextId: 2, list: [{ id: 1, name: 'Portföyüm', entries: load('pf_entries_v2', DEFAULT_ENTRIES) }] };
+  }
+  if (!pfState.list.find(p => p.id === pfState.active)) pfState.active = pfState.list[0].id;
+  function activePf() { return pfState.list.find(p => p.id === pfState.active); }
+  let entries = activePf().entries;
+  let pfEditId = null; // null = yeni portföy
+  let view = 'rates'; // açılışta kur sayfası
+
+  const NISAB_GOLD_GR = 80.18;
+  const NISAB_SILVER_GR = 595;
+  const ZEKAT_RATE = 0.025;
+  let nisabType = 'gold';
+  try { nisabType = localStorage.getItem('pf_nisab') || 'gold'; } catch (e) {}
+  let rateEditId = null;
+
+  let modalMode = 'asset';
+  let currentTab = 'all';
+
+  function formatTL(num) {
+    return num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+  }
+
+  function saveState() {
+    activePf().entries = entries;
+    try {
+      localStorage.setItem('pf_portfolios_v3', JSON.stringify(pfState));
+      localStorage.setItem('pf_catalog_v2', JSON.stringify(catalog));
+    } catch (e) {}
+  }
+
+  function renderPfBar() {
+    const bar = document.getElementById('pfBar');
+    bar.innerHTML = '';
+    bar.style.display = (view === 'pf' || view === 'zekat') ? '' : 'none';
+    pfState.list.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'pf-chip' + (p.id === pfState.active ? ' on' : '');
+      b.textContent = p.name;
+      b.onclick = () => switchPf(p.id);
+      bar.appendChild(b);
+    });
+    const edit = document.createElement('button');
+    edit.className = 'pf-icon'; edit.title = 'Adı değiştir / sil'; edit.textContent = '✎';
+    edit.onclick = () => openPf(pfState.active);
+    bar.appendChild(edit);
+    if (pfState.list.length < MAX_PF) {
+      const add = document.createElement('button');
+      add.className = 'pf-icon'; add.title = 'Yeni portföy'; add.textContent = '+';
+      add.onclick = () => openPf(null);
+      bar.appendChild(add);
+    }
+    document.querySelector('.total-label').textContent = activePf().name + ' · Net Varlık (Varlık - Borç)';
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('mainNav');
+    nav.innerHTML = '';
+    [['rates', '💱 Kurlar'], ['pf', '💼 Portföy'], ['zekat', '🕌 Zekat'], ['backup', '⚙ Ayarlar']].forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.className = view === id ? 'on' : '';
+      b.textContent = label;
+      b.onclick = () => setView(id);
+      nav.appendChild(b);
+    });
+  }
+
+  function setView(v) {
+    saveState();
+    view = v;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  const SHORT = { HAS: 'HAS', GRAM: 'GRAM', A22: '22 AYAR', A18: '18 AYAR', A14: '14 AYAR', CEYREK: 'ÇEYREK', YARIM: 'YARIM', TAM: 'TAM', CUMHURIYET: 'CUMH.', ATA: 'ATA', GREMSE: 'GREMSE', RESAT: 'REŞAT', GUMUS: 'GÜMÜŞ' };
+
+  function fmtTile(v) {
+    return v.toLocaleString('tr-TR', v >= 10 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  }
+
+  // Kurlar sayfasında gösterilmeyen dövizler (portföyde eklenebilir, kurları yine güncellenir)
+  const HIDDEN_RATES = new Set(['RUB', 'CNY', 'KWD', 'AED', 'QAR', 'NOK', 'SEK', 'DKK', 'BGN', 'GEL']);
+
+  function renderRatesList() {
+    const q = document.getElementById('ratesSearch').value.toLowerCase();
+    const box = document.getElementById('ratesList');
+    box.innerHTML = '';
+    [['gold', 'ALTIN & GÜMÜŞ'], ['fx', 'DÖVİZ']].forEach(([cat, label]) => {
+      const items = catalog.filter(c => c.cat === cat && !HIDDEN_RATES.has(c.id) && (c.name + ' ' + c.id).toLowerCase().includes(q));
+      if (!items.length) return;
+      const t = document.createElement('div');
+      t.className = 'section-title';
+      t.innerHTML = '<span>' + label + '</span>';
+      box.appendChild(t);
+      const grid = document.createElement('div');
+      grid.className = 'tile-grid';
+      items.forEach(it => {
+        const hasChg = typeof it.chg === 'number' && !isNaN(it.chg);
+        const tile = document.createElement('div');
+        tile.className = 'tile' + (hasChg && it.chg > 0 ? ' up' : hasChg && it.chg < 0 ? ' down' : '');
+        tile.onclick = () => editRate(it.id);
+        const sell = it.sell > 0 ? '<b>' + fmtTile(it.sell) + '</b>' : '<b class="na">—</b>';
+        const chg = hasChg ? (it.chg > 0 ? '+' : '') + it.chg.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%' : '';
+        tile.innerHTML =
+          '<div class="t-sym">' + (SHORT[it.id] || it.id) + '</div>' +
+          '<div class="t-name">' + it.name.replace(/ \(.*\)$/, '') + '</div>' +
+          '<div class="t-line"><span>Alış</span><b class="buy">' + fmtTile(it.buy) + '</b></div>' +
+          '<div class="t-line"><span>Satış</span>' + sell + '</div>' +
+          '<div class="t-chg">' + (chg || '&nbsp;') + '</div>';
+        grid.appendChild(tile);
+      });
+      box.appendChild(grid);
+    });
+    if (!box.children.length) box.innerHTML = '<div class="empty-state">Sonuç bulunamadı.</div>';
+  }
+
+  function switchPf(id) {
+    saveState();
+    if (view !== 'zekat') view = 'pf';
+    pfState.active = id;
+    entries = activePf().entries;
+    saveState();
+    renderAll();
+  }
+
+  function openPf(id) {
+    pfEditId = id;
+    const isNew = id === null;
+    document.getElementById('pfTitle').innerText = isNew ? 'Yeni portföy' : 'Portföyü düzenle';
+    document.getElementById('pfInput').value = isNew ? '' : pfState.list.find(p => p.id === id).name;
+    document.getElementById('pfDelete').style.display = (!isNew && pfState.list.length > 1) ? '' : 'none';
+    document.getElementById('pfHint').innerText = isNew ? 'En fazla ' + MAX_PF + ' portföy oluşturabilirsiniz. Kurlar tüm portföylerde ortaktır.' : 'Silerseniz bu portföydeki tüm kayıtlar kaybolur.';
+    document.getElementById('pfModal').classList.add('active');
+    setTimeout(() => document.getElementById('pfInput').focus(), 50);
+  }
+
+  function closePf() {
+    document.getElementById('pfModal').classList.remove('active');
+    pfEditId = null;
+  }
+
+  function savePf() {
+    const name = document.getElementById('pfInput').value.trim().slice(0, 30);
+    if (!name) return;
+    if (pfEditId === null) {
+      if (pfState.list.length >= MAX_PF) return closePf();
+      saveState();
+      const np = { id: pfState.nextId++, name: name, entries: [] };
+      pfState.list.push(np);
+      pfState.active = np.id;
+      entries = np.entries;
+    } else {
+      pfState.list.find(p => p.id === pfEditId).name = name;
+    }
+    saveState();
+    closePf();
+    renderAll();
+  }
+
+  function deletePf() {
+    if (pfEditId === null || pfState.list.length < 2) return;
+    pfState.list = pfState.list.filter(p => p.id !== pfEditId);
+    if (pfState.active === pfEditId) pfState.active = pfState.list[0].id;
+    entries = activePf().entries;
+    saveState();
+    closePf();
+    renderAll();
+  }
+
+  function renderAll() {
+    renderNav();
+    renderPfBar();
+    const show = (id, on) => { document.getElementById(id).style.display = on ? '' : 'none'; };
+    show('ratesView', view === 'rates');
+    show('pfView', view === 'pf');
+    show('zekatView', view === 'zekat');
+    show('backupView', view === 'backup');
+    show('totalBox', view === 'pf');
+    show('bottomBar', view === 'pf');
+    document.querySelector('.app-title').textContent = { rates: 'KURLAR', pf: 'PORTFÖY & BORÇ TAKİP', zekat: 'ZEKAT TAKİBİ', backup: 'AYARLAR' }[view];
+    if (view === 'rates') { renderRatesList(); return; }
+    if (view === 'backup') { renderBackup(); return; }
+    if (view === 'zekat') { renderZekatAll(); renderZekatTracker(); updateZekat(currentNet()); return; }
+    const assetContainer = document.getElementById('assetList');
+    const debtContainer = document.getElementById('debtList');
+    assetContainer.innerHTML = '';
+    debtContainer.innerHTML = '';
+
+    let assetSum = 0;
+    let debtSum = 0;
+    let assetCount = 0;
+    let debtCount = 0;
+
+    entries.forEach((entry) => {
+      const item = catalog.find(c => c.id === entry.id);
+      if (!item) return;
+
+      const rowTotal = (parseFloat(entry.qty) || 0) * item.buy;
+      if (entry.type === 'asset') {
+        assetSum += rowTotal;
+        assetCount++;
+      } else {
+        debtSum += rowTotal;
+        debtCount++;
+      }
+
+      const stamp = item.pts ? ' · ' + new Date(item.pts).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) : '';
+      const rateHtml = item.id === 'TRY'
+        ? `<div class="item-rate" style="text-decoration:none; cursor:default;">Sabit Kur: <span>1,00 ₺</span></div>`
+        : item.cat === 'stock'
+        ? `<div class="item-rate" onclick="editRate('${item.id}')">Fiyat: <span>${item.buy.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 4})} ₺</span>${stamp}</div>`
+        : `<div class="item-rate" onclick="editRate('${item.id}')">Alış: <span>${item.buy.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 4})} ₺</span></div>`;
+
+      const card = document.createElement('div');
+      card.className = 'item-card ' + (entry.type === 'asset' ? 'asset-card' : 'debt-card');
+      card.dataset.uid = entry.uid;
+      card.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          ${rateHtml}
+        </div>
+        <div class="item-controls">
+          <input type="number" step="any" min="0" class="qty-input" value="${entry.qty}" oninput="updateQty(${entry.uid}, this.value)" placeholder="Miktar" />
+          <div class="item-total">
+            <div class="item-tl">${entry.type === 'debt' ? '-' : ''}${formatTL(rowTotal)}</div>
+          </div>
+          <button class="del-btn" onclick="removeEntry(${entry.uid})" title="Sil">✕</button>
+        </div>
+      `;
+
+      if (entry.type === 'asset') {
+        assetContainer.appendChild(card);
+      } else {
+        debtContainer.appendChild(card);
+      }
+    });
+
+    if (assetCount === 0) {
+      assetContainer.innerHTML = `<div class="empty-state">Henüz varlık eklenmedi. Alt kısımdaki <b>"+ Varlık Ekle"</b> butonunu kullanabilirsiniz.</div>`;
+    }
+    if (debtCount === 0) {
+      debtContainer.innerHTML = `<div class="empty-state">Kayıtlı borcunuz bulunmuyor. Borç eklemek için <b>"- Borç Ekle"</b> butonuna tıklayın.</div>`;
+    }
+
+    updateTotalsDisplay(assetSum, debtSum);
+  }
+
+  function updateTotalsDisplay(assetSum, debtSum) {
+    const net = assetSum - debtSum;
+    const netEl = document.getElementById('netTotal');
+    netEl.innerText = formatTL(net);
+    netEl.style.color = net < 0 ? '#ef4444' : '#ffffff';
+    document.getElementById('totalAssets').innerText = formatTL(assetSum);
+    document.getElementById('totalDebts').innerText = formatTL(debtSum);
+    updateZekat(net);
+  }
+
+  function priceOf(id) {
+    const c = catalog.find(x => x.id === id);
+    return c ? c.buy : 0;
+  }
+
+  function setNisab(t) {
+    nisabType = t;
+    try { localStorage.setItem('pf_nisab', t); } catch (e) {}
+    renderAll();
+  }
+
+  function updateZekat(net) {
+    const gold = nisabType === 'gold';
+    const nisab = gold ? NISAB_GOLD_GR * priceOf('HAS') : NISAB_SILVER_GR * priceOf('GUMUS');
+    document.getElementById('zHesapTitle').innerText = 'ZEKAT HESABI · ' + activePf().name;
+    document.getElementById('nisab-gold').classList.toggle('on', gold);
+    document.getElementById('nisab-silver').classList.toggle('on', !gold);
+    document.getElementById('zNisabLabel').innerText = gold ? 'Nisab (80,18 gr has altın)' : 'Nisab (595 gr gümüş)';
+    document.getElementById('zNisab').innerText = formatTL(nisab);
+    document.getElementById('zBase').innerText = formatTL(net);
+    const amt = document.getElementById('zAmount');
+    const msg = document.getElementById('zMsg');
+    if (net >= nisab && nisab > 0) {
+      amt.innerText = formatTL(net * ZEKAT_RATE);
+      amt.className = 'amt ok';
+      msg.innerText = 'Net varlığınız nisabı aştı. Hevl (bir yıl) şartı tamamsa zekat farzdır.';
+    } else {
+      amt.innerText = formatTL(0);
+      amt.className = 'amt no';
+      const gap = Math.max(0, nisab - net);
+      msg.innerText = 'Nisaba ' + formatTL(gap) + ' eksik, zekat gerekmiyor.';
+    }
+  }
+
+  function updateQty(uid, val) {
+    const entry = entries.find(e => e.uid === uid);
+    if (!entry) return;
+    entry.qty = val;
+    saveState();
+
+    let assetSum = 0;
+    let debtSum = 0;
+
+    entries.forEach(e => {
+      const item = catalog.find(c => c.id === e.id);
+      if (!item) return;
+      const rowTotal = (parseFloat(e.qty) || 0) * item.buy;
+      if (e.type === 'asset') assetSum += rowTotal;
+      else debtSum += rowTotal;
+
+      if (e.uid === uid) {
+        const card = document.querySelector(`.item-card[data-uid="${uid}"]`);
+        if (card) {
+          card.querySelector('.item-tl').innerText = (e.type === 'debt' ? '-' : '') + formatTL(rowTotal);
+        }
+      }
+    });
+
+    updateTotalsDisplay(assetSum, debtSum);
+  }
+
+  function removeEntry(uid) {
+    entries = entries.filter(e => e.uid !== uid);
+    saveState();
+    renderAll();
+  }
+
+  function editRate(id) {
+    if (id === 'TRY') return;
+    const item = catalog.find(c => c.id === id);
+    rateEditId = id;
+    const isStock = item.cat === 'stock';
+    document.getElementById('rateSellInput').style.display = isStock ? 'none' : '';
+    document.querySelector('label[for="rateSellInput"]').style.display = isStock ? 'none' : '';
+    document.querySelector('label[for="rateInput"]').innerText = isStock ? 'Fiyat (TL)' : 'Alış (TL)';
+    document.getElementById('rateTitle').innerText = item.name;
+    const inp = document.getElementById('rateInput');
+    inp.value = String(item.buy).replace('.', ',');
+    document.getElementById('rateSellInput').value = item.sell > 0 ? String(item.sell).replace('.', ',') : '';
+    document.getElementById('rateModal').classList.add('active');
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  function closeRate() {
+    document.getElementById('rateModal').classList.remove('active');
+    rateEditId = null;
+  }
+
+  function saveRate() {
+    const v = parseFloat(document.getElementById('rateInput').value.replace(',', '.'));
+    const sv = parseFloat(document.getElementById('rateSellInput').value.replace(',', '.'));
+    const item = catalog.find(c => c.id === rateEditId);
+    if (item && !isNaN(v) && v > 0) {
+      item.buy = v;
+      if (item.cat === 'stock') item.pts = Date.now();
+      else if (!isNaN(sv) && sv > 0) item.sell = sv;
+      saveState();
+      renderAll();
+    }
+    closeRate();
+  }
+
+  function openModal(mode) {
+    modalMode = mode;
+    document.getElementById('modalTitle').innerText = mode === 'asset' ? 'Varlık Ekle (+)' : 'Borç Ekle (-)';
+    document.getElementById('modalTitle').style.color = mode === 'asset' ? '#10b981' : '#ef4444';
+    document.getElementById('itemModal').classList.add('active');
+    document.getElementById('searchInput').value = '';
+    renderModalList();
+  }
+
+  function closeModal() {
+    document.getElementById('itemModal').classList.remove('active');
+  }
+
+  function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderModalList();
+  }
+
+  function stockInUse(id) {
+    return pfState.list.some(p => (p === activePf() ? entries : p.entries).some(e => e.id === id));
+  }
+
+  function removeStock(id) {
+    if (stockInUse(id)) return;
+    catalog = catalog.filter(c => c.id !== id);
+    saveState();
+    renderModalList();
+  }
+
+  function renderModalList() {
+    const container = document.getElementById('modalItemList');
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    container.innerHTML = '';
+
+    if (currentTab === 'stock') {
+      const add = document.createElement('div');
+      add.className = 'asset-option';
+      add.style.borderColor = 'var(--accent)';
+      add.onclick = openStock;
+      add.innerHTML = '<div><div style="font-weight:700; font-size:14px; color:var(--accent);">+ Yeni hisse tanımla</div><div style="font-size:11px; color:var(--muted);">Kod, ad ve fiyat girin (örn: THYAO)</div></div>';
+      container.appendChild(add);
+    }
+
+    catalog
+      .filter(c => (currentTab === 'all' || c.cat === currentTab) && c.name.toLowerCase().includes(query))
+      .forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'asset-option';
+        div.style.gap = '10px';
+        div.onclick = () => addEntry(item.id);
+        div.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:600; font-size:14px;">${item.name}</div>
+            <div style="font-size:11px; color:var(--muted);">${modalMode === 'asset' ? 'Varlıklara ekle' : 'Borçlara ekle'}</div>
+          </div>
+          <div class="asset-opt-price">${item.buy.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 4})} ₺</div>
+        `;
+        if (item.cat === 'stock' && !stockInUse(item.id)) {
+          const x = document.createElement('button');
+          x.className = 'zp-x';
+          x.textContent = '✕';
+          x.title = 'Hisseyi listeden kaldır';
+          x.onclick = (e) => { e.stopPropagation(); removeStock(item.id); };
+          div.appendChild(x);
+        }
+        container.appendChild(div);
+      });
+  }
+
+  function openStock() {
+    closeModal();
+    document.getElementById('stkSym').value = '';
+    document.getElementById('stkName').value = '';
+    document.getElementById('stkPrice').value = '';
+    document.getElementById('stkErr').innerText = '';
+    document.getElementById('stockModal').classList.add('active');
+    setTimeout(() => document.getElementById('stkSym').focus(), 50);
+  }
+  function closeStock() { document.getElementById('stockModal').classList.remove('active'); }
+  function saveStock() {
+    const sym = document.getElementById('stkSym').value.toUpperCase().replace(/[^A-Z0-9.]/g, '');
+    const desc = document.getElementById('stkName').value.replace(/[<>&"']/g, '').trim();
+    const price = parseNum(document.getElementById('stkPrice').value);
+    const err = document.getElementById('stkErr');
+    const id = 'S_' + sym.replace(/\./g, '');
+    if (!sym) { err.innerText = 'Hisse kodunu girin.'; return; }
+    if (!(price > 0)) { err.innerText = 'Geçerli bir fiyat girin.'; return; }
+    if (catalog.some(c => c.id === id)) { err.innerText = 'Bu hisse zaten tanımlı. Listeden seçebilirsiniz.'; return; }
+    catalog.push({ id: id, name: sym + (desc ? ' · ' + desc : ''), cat: 'stock', symbol: sym, buy: price, sell: null, apiKeys: [], pts: Date.now() });
+    saveState();
+    closeStock();
+    addEntry(id);
+  }
+
+  function addEntry(id) {
+    entries.push({
+      uid: Date.now() + Math.floor(Math.random() * 1000),
+      type: modalMode,
+      id: id,
+      qty: id === 'TRY' ? 1000 : 1
+    });
+    saveState();
+    renderAll();
+    closeModal();
+  }
+
+  /* ================= ZEKAT TAKİBİ (portföy başına) ================= */
+  const ZUNITS = { GRAM: 'Altın (gram)', USD: 'Dolar', EUR: 'Euro' };
+  const EPS = 0.0005;
+
+  function zk(pf) {
+    pf = pf || activePf();
+    if (!pf.zekat) pf.zekat = { unit: 'GRAM', periods: [], payments: [], nextId: 1 };
+    return pf.zekat;
+  }
+  function nf(v, mn, mx) { return v.toLocaleString('tr-TR', { minimumFractionDigits: mn, maximumFractionDigits: mx }); }
+  function fmtU(v, u) {
+    if (u === 'GRAM') return nf(v, 2, 3) + ' gr altın';
+    if (u === 'USD') return '$' + nf(v, 2, 2);
+    if (u === 'EUR') return '€' + nf(v, 2, 2);
+    return formatTL(v);
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function parseNum(v) {
+    v = String(v || '').trim();
+    if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+    return parseFloat(v);
+  }
+  function todayStr() {
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  function fmtDate(s) {
+    const p = String(s).split('-');
+    return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : s;
+  }
+  function liveRates() { return { GRAM: priceOf('GRAM'), USD: priceOf('USD'), EUR: priceOf('EUR') }; }
+  function inputVal(v) { return String(Math.round(v * 10000) / 10000).replace('.', ','); }
+
+  function payTL(p) { return p.unit === 'TRY' ? p.qty : p.qty * p.rates[p.unit]; }
+  function payIn(p, u) { return p.unit === u ? p.qty : payTL(p) / p.rates[u]; }
+  function periodPaid(per, pf) { return zk(pf).payments.filter(p => p.pid === per.id).reduce((a, p) => a + payIn(p, per.unit), 0); }
+  function periodRemaining(per, pf) { return per.target - periodPaid(per, pf); }
+  function sortedPeriods(desc) {
+    const l = zk().periods.slice().sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    return desc ? l.reverse() : l;
+  }
+  function resolvePid(sel) {
+    if (sel === 'none') return null;
+    if (sel === 'auto') {
+      const open = sortedPeriods(false).find(p => periodRemaining(p) > EPS);
+      return open ? open.id : null;
+    }
+    return parseInt(sel, 10);
+  }
+
+  // Otomatik seçimde ödeme açık dönemin kalanından büyükse fazlası avansa ayrılır.
+  function allocatePay(base, sel) {
+    const z = zk();
+    const pid = resolvePid(sel);
+    if (pid == null) return [Object.assign({}, base, { pid: null })];
+    const per = z.periods.find(x => x.id === pid);
+    if (sel === 'auto' && per) {
+      const rem = periodRemaining(per);
+      const inUnit = payIn(base, per.unit);
+      if (rem > EPS && inUnit > rem + EPS) {
+        const f = rem / inUnit;
+        return [
+          Object.assign({}, base, { qty: base.qty * f, pid: per.id }),
+          Object.assign({}, base, { qty: base.qty * (1 - f), pid: null })
+        ];
+      }
+    }
+    return [Object.assign({}, base, { pid })];
+  }
+
+  function currentNet() {
+    let a = 0, d = 0;
+    entries.forEach(e => {
+      const it = catalog.find(c => c.id === e.id);
+      if (!it) return;
+      const t = (parseFloat(e.qty) || 0) * it.buy;
+      if (e.type === 'asset') a += t; else d += t;
+    });
+    return a - d;
+  }
+  function currentZekat() {
+    const net = currentNet();
+    const nisab = nisabType === 'gold' ? NISAB_GOLD_GR * priceOf('HAS') : NISAB_SILVER_GR * priceOf('GUMUS');
+    return { net, nisab, zekat: (nisab > 0 && net >= nisab) ? net * ZEKAT_RATE : 0 };
+  }
+
+  let armTimer = null;
+  function armDelete(btn, fn, armText) {
+    if (btn.classList.contains('arm')) { fn(); return; }
+    const old = btn.textContent;
+    btn.classList.add('arm');
+    btn.textContent = armText;
+    clearTimeout(armTimer);
+    armTimer = setTimeout(() => { btn.classList.remove('arm'); btn.textContent = old; }, 3000);
+  }
+
+  function setZUnit(u) {
+    zk().unit = u;
+    saveState();
+    renderZekatTracker();
+  }
+
+  function renderZekatTracker() {
+    const box = document.getElementById('ztBox');
+    if (!box) return;
+    const z = zk();
+    const pf = activePf();
+    const periods = sortedPeriods(true);
+    const avans = z.payments.filter(p => p.pid == null).sort((a, b) => b.date.localeCompare(a.date));
+
+    // özet: açık dönemlerin kalanı (birim başına) + avans
+    const openByUnit = {};
+    periods.forEach(per => {
+      const r = periodRemaining(per);
+      if (r > EPS) openByUnit[per.unit] = (openByUnit[per.unit] || 0) + r;
+    });
+    const rates = liveRates();
+    let openTL = 0;
+    Object.keys(openByUnit).forEach(u => { openTL += openByUnit[u] * rates[u]; });
+    const openUnits = Object.keys(openByUnit);
+
+    let sum;
+    if (!periods.length) {
+      sum = '<div class="zt-sum"><div class="lbl">Kalan zekat borcu</div><div class="big">—</div><div class="sub">Henüz dönem başlatılmadı.</div></div>';
+    } else if (!openUnits.length) {
+      sum = '<div class="zt-sum"><div class="lbl">Kalan zekat borcu</div><div class="big" style="color:var(--green)">Hepsi ödendi ✓</div></div>';
+    } else {
+      sum = '<div class="zt-sum"><div class="lbl">Kalan zekat borcu (tüm dönemler)</div><div class="big">' +
+        openUnits.map(u => fmtU(openByUnit[u], u)).join(' + ') + '</div><div class="sub">≈ ' + formatTL(openTL) + ' (güncel kurla)</div></div>';
+    }
+
+    let html =
+      '<div class="zt-head"><b>ZEKAT TAKİBİ · ' + esc(pf.name) + '</b>' +
+      '<div class="seg" title="Yeni dönemlerde varsayılan birim">' +
+      Object.keys(ZUNITS).map(u => '<button class="' + (z.unit === u ? 'on' : '') + '" onclick="setZUnit(\'' + u + '\')">' + (u === 'GRAM' ? 'Altın' : u === 'USD' ? 'Dolar' : 'Euro') + '</button>').join('') +
+      '</div></div>' + sum +
+      '<div class="zt-actions"><button class="zt-btn-period" onclick="openPeriod()">+ Ramazan dönemi başlat</button>' +
+      '<button class="zt-btn-pay" onclick="openPay()">+ Ödeme ekle</button></div>';
+
+    if (avans.length) {
+      const tot = avans.reduce((a, p) => a + payIn(p, z.unit), 0);
+      html += '<div class="zp-card"><div class="zp-head"><b>Avans ödemeler</b><span class="zp-badge">Dönem bekliyor</span></div>' +
+        '<div class="zp-row"><span>Toplam</span><strong>' + fmtU(tot, z.unit) + '</strong></div>' +
+        '<div class="zp-row"><span></span><span style="font-size:11px">Yeni Ramazan dönemi başlatınca otomatik o döneme sayılır.</span></div>' +
+        payListHtml(avans, z.unit) + '</div>';
+    }
+
+    periods.forEach(per => {
+      const paid = periodPaid(per), rem = per.target - paid;
+      const done = rem <= EPS;
+      const pct = Math.max(0, Math.min(100, per.target > 0 ? paid / per.target * 100 : 0));
+      const list = z.payments.filter(p => p.pid === per.id).sort((a, b) => b.date.localeCompare(a.date));
+      html += '<div class="zp-card' + (done ? ' done' : '') + '">' +
+        '<div class="zp-head"><b>' + esc(per.name) + '</b><span>' + fmtDate(per.date) + '</span></div>' +
+        '<div class="zp-row"><span>Dönem zekatı</span><strong>' + fmtU(per.target, per.unit) + '<small>' + formatTL(per.zekatTL) + ' · kur ' + nf(per.rate, 2, 4) + ' ₺</small></strong></div>' +
+        '<div class="zp-row"><span>Ödenen</span><strong>' + fmtU(paid, per.unit) + '</strong></div>' +
+        '<div class="zp-row"><span>' + (done && rem < -EPS ? 'Fazla ödendi' : 'Kalan') + '</span><strong class="rem">' +
+          (done ? (rem < -EPS ? fmtU(-rem, per.unit) : 'Tamamlandı ✓') : fmtU(rem, per.unit) + '<small>≈ ' + formatTL(rem * rates[per.unit]) + ' (güncel kur)</small>') + '</strong></div>' +
+        '<div class="zp-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        (list.length ? payListHtml(list, per.unit) : '<div class="zt-empty" style="padding:8px 0 0">Bu döneme henüz ödeme yok.</div>') +
+        '<button class="zp-del" onclick="armDelete(this, () => deletePeriod(' + per.id + '), \'Silinsin mi? Tekrar dokun\')">Dönemi sil</button></div>';
+    });
+
+    if (!periods.length && !avans.length) {
+      html += '<div class="zt-empty">Her Ramazan başında "Ramazan dönemi başlat" ile bu portföyün zekatını hesaplayıp kaydedin. Ödemeleri girdikçe kalan miktar burada takip edilir. 1 Ramazan\'dan önce yaptığınız ödemeleri de ekleyebilirsiniz, dönem başlayınca otomatik sayılır.</div>';
+    }
+    box.innerHTML = html;
+    renderZekatAll();
+  }
+
+  function payListHtml(list, unit) {
+    return '<div class="zp-pays">' + list.map(p => {
+      const main = p.unit === 'TRY' ? formatTL(p.qty) : fmtU(p.qty, p.unit);
+      const conv = p.unit === unit ? '' : '→ ' + fmtU(payIn(p, unit), unit);
+      return '<div class="zp-pay"><span class="d">' + fmtDate(p.date) + '</span>' +
+        '<span class="v">' + main + ' ' + conv + (p.note ? '<small>' + esc(p.note) + '</small>' : '') + '</span>' +
+        '<span style="display:flex;gap:6px;flex:none"><button class="zp-mv" title="Başka döneme taşı" onclick="openMove(' + p.id + ')">⇄</button>' +
+        '<button class="zp-x" onclick="armDelete(this, () => deletePay(' + p.id + '), \'Sil?\')">✕</button></span></div>';
+    }).join('') + '</div>';
+  }
+
+  function deletePay(id) {
+    const z = zk();
+    z.payments = z.payments.filter(p => p.id !== id);
+    saveState(); renderZekatTracker();
+  }
+  function deletePeriod(id) {
+    const z = zk();
+    z.payments.forEach(p => { if (p.pid === id) p.pid = null; });
+    z.periods = z.periods.filter(p => p.id !== id);
+    saveState(); renderZekatTracker();
+  }
+
+  /* ---- dönem başlat ---- */
+  let periodSnap = null;
+  function openPeriod() {
+    const z = zk();
+    periodSnap = currentZekat();
+    const y = new Date().getFullYear();
+    document.getElementById('perName').value = 'Ramazan ' + y;
+    document.getElementById('perDate').value = todayStr();
+    document.getElementById('perUnit').value = z.unit;
+    document.getElementById('perTL').value = inputVal(Math.round(periodSnap.zekat * 100) / 100);
+    document.getElementById('perRate').value = inputVal(priceOf(z.unit));
+    document.getElementById('perErr').innerText = '';
+    document.getElementById('perSnap').innerHTML =
+      'Net varlık: <b>' + formatTL(periodSnap.net) + '</b><br>Nisab (' + (nisabType === 'gold' ? 'altın' : 'gümüş') + '): <b>' + formatTL(periodSnap.nisab) + '</b><br>' +
+      (periodSnap.zekat > 0 ? 'Hesaplanan zekat (%2,5): <b>' + formatTL(periodSnap.zekat) + '</b>' : 'Net varlık nisabın altında, hesaplanan zekat 0. Gerekirse tutarı elle girin.');
+    onPerUnit(true);
+    document.getElementById('periodModal').classList.add('active');
+  }
+  function onPerUnit(keepRate) {
+    const u = document.getElementById('perUnit').value;
+    document.getElementById('perRateLbl').innerText = (u === 'GRAM' ? 'Gram altın' : u === 'USD' ? 'Dolar' : 'Euro') + ' kuru (₺) — dönem başındaki kur';
+    if (!keepRate) document.getElementById('perRate').value = inputVal(priceOf(u));
+    updPeriodPreview();
+  }
+  function updPeriodPreview() {
+    const u = document.getElementById('perUnit').value;
+    const tl = parseNum(document.getElementById('perTL').value), rate = parseNum(document.getElementById('perRate').value);
+    const z = zk();
+    const av = z.payments.filter(p => p.pid == null);
+    let t = (tl > 0 && rate > 0) ? 'Dönem zekatı: <b>' + fmtU(tl / rate, u) + '</b>' : 'Tutar ve kuru girin.';
+    if (av.length && rate > 0) {
+      t += '<br>' + av.length + ' avans ödeme bu döneme sayılacak: <b>' + fmtU(av.reduce((a, p) => a + payIn(p, u), 0), u) + '</b>';
+    }
+    document.getElementById('perPrev').innerHTML = t;
+  }
+  function closePeriod() { document.getElementById('periodModal').classList.remove('active'); }
+  function savePeriod() {
+    const z = zk();
+    const name = document.getElementById('perName').value.trim() || 'Ramazan';
+    const date = document.getElementById('perDate').value || todayStr();
+    const unit = document.getElementById('perUnit').value;
+    const tl = parseNum(document.getElementById('perTL').value);
+    const rate = parseNum(document.getElementById('perRate').value);
+    const err = document.getElementById('perErr');
+    if (!(tl > 0)) { err.innerText = 'Zekat tutarı 0\'dan büyük olmalı.'; return; }
+    if (!(rate > 0)) { err.innerText = 'Geçerli bir kur girin.'; return; }
+    const per = { id: z.nextId++, name, date, unit, rate, netTL: periodSnap ? periodSnap.net : 0, nisabTL: periodSnap ? periodSnap.nisab : 0, zekatTL: tl, target: tl / rate };
+    z.periods.push(per);
+    z.payments.forEach(p => { if (p.pid == null) p.pid = per.id; });
+    z.unit = unit;
+    saveState(); closePeriod(); renderZekatTracker();
+  }
+
+  /* ---- ödeme ekle ---- */
+  function openPay() {
+    const z = zk();
+    document.getElementById('payDate').value = todayStr();
+    document.getElementById('payQty').value = '';
+    document.getElementById('payUnit').value = 'TRY';
+    document.getElementById('payNote').value = '';
+    const r = liveRates();
+    ['GRAM', 'USD', 'EUR'].forEach(u => { document.getElementById('payR_' + u).value = inputVal(r[u]); });
+    const sel = document.getElementById('paySel');
+    sel.innerHTML = '<option value="auto">Otomatik (en eski açık döneme, yoksa avans)</option>' +
+      sortedPeriods(true).map(p => '<option value="' + p.id + '">' + esc(p.name) + ' (' + fmtDate(p.date) + ')</option>').join('') +
+      '<option value="none">Avans (henüz dönem başlamadı)</option>';
+    sel.value = 'auto';
+    document.getElementById('payErr').innerText = '';
+    updPayPreview();
+    document.getElementById('payModal').classList.add('active');
+    setTimeout(() => document.getElementById('payQty').focus(), 50);
+  }
+  function closePay() { document.getElementById('payModal').classList.remove('active'); }
+  function readPayRates() {
+    const o = {};
+    ['GRAM', 'USD', 'EUR'].forEach(u => { o[u] = parseNum(document.getElementById('payR_' + u).value); });
+    return o;
+  }
+  function updPayPreview() {
+    const z = zk();
+    const qty = parseNum(document.getElementById('payQty').value);
+    const unit = document.getElementById('payUnit').value;
+    const rates = readPayRates();
+    const pid = resolvePid(document.getElementById('paySel').value);
+    const per = pid == null ? null : z.periods.find(p => p.id === pid);
+    const target = per ? per.unit : z.unit;
+    const prev = document.getElementById('payPrev');
+    if (!(qty > 0) || !rates.GRAM || !rates.USD || !rates.EUR) { prev.innerHTML = 'Miktarı girin.'; return; }
+    const p = { qty, unit, rates };
+    let t = 'Değeri: <b>' + formatTL(payTL(p)) + '</b>';
+    if (unit !== target) t += ' = <b>' + fmtU(payIn(p, target), target) + '</b>';
+    const parts = allocatePay(p, document.getElementById('paySel').value);
+    if (parts.length === 2) {
+      t += '<br>Dönemin kalanı <b>' + esc(per.name) + '</b> için sayılacak (' + fmtU(payIn(parts[0], per.unit), per.unit) + '), fazlası <b>' + fmtU(payIn(parts[1], z.unit), z.unit) + '</b> avans olarak kaydedilecek.';
+    } else {
+      t += '<br>' + (per ? 'Sayılacağı dönem: <b>' + esc(per.name) + '</b>' : 'Avans olarak kaydedilecek, dönem başlayınca sayılır.');
+    }
+    prev.innerHTML = t;
+  }
+  function savePay() {
+    const z = zk();
+    const qty = parseNum(document.getElementById('payQty').value);
+    const unit = document.getElementById('payUnit').value;
+    const rates = readPayRates();
+    const err = document.getElementById('payErr');
+    if (!(qty > 0)) { err.innerText = 'Ödenen miktarı girin.'; return; }
+    if (!(rates.GRAM > 0 && rates.USD > 0 && rates.EUR > 0)) { err.innerText = 'Üç kuru da geçerli girin.'; return; }
+    const base = { date: document.getElementById('payDate').value || todayStr(), qty, unit, rates, note: document.getElementById('payNote').value.trim() };
+    allocatePay(base, document.getElementById('paySel').value).forEach(part => {
+      part.id = z.nextId++;
+      z.payments.push(part);
+    });
+    saveState(); closePay(); renderZekatTracker();
+  }
+
+  /* ---- tüm portföyler özeti ---- */
+  function renderZekatAll() {
+    const box = document.getElementById('ztAll');
+    const rates = liveRates();
+    let totalTL = 0, anyPeriod = false;
+    const unitTot = {};
+    let rows = '';
+    pfState.list.forEach(pf => {
+      const z = zk(pf);
+      const open = {};
+      let tl = 0;
+      if (z.periods.length) anyPeriod = true;
+      z.periods.forEach(per => {
+        const r = periodRemaining(per, pf);
+        if (r > EPS) {
+          open[per.unit] = (open[per.unit] || 0) + r;
+          unitTot[per.unit] = (unitTot[per.unit] || 0) + r;
+          tl += r * rates[per.unit];
+        }
+      });
+      totalTL += tl;
+      const avans = z.payments.filter(p => p.pid == null).reduce((a, p) => a + payTL(p), 0);
+      const units = Object.keys(open);
+      const main = units.length ? units.map(u => fmtU(open[u], u)).join(' + ') : (z.periods.length ? 'Ödendi ✓' : 'Dönem yok');
+      const sub = (units.length ? '≈ ' + formatTL(tl) : '') + (avans > 0 ? (units.length ? ' · ' : '') + 'avans ' + formatTL(avans) : '');
+      rows += '<div class="za-row" onclick="switchPf(' + pf.id + ')"><div class="n">' + esc(pf.name) + (pf.id === pfState.active ? ' •' : '') + '</div>' +
+        '<div class="v">' + main + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>';
+    });
+    const uk = Object.keys(unitTot);
+    const big = uk.length ? uk.map(u => fmtU(unitTot[u], u)).join(' + ') : (anyPeriod ? 'Hepsi ödendi ✓' : '—');
+    const sub = uk.length ? '≈ ' + formatTL(totalTL) + ' (güncel kurla)' : (anyPeriod ? '' : 'Henüz hiçbir portföyde dönem başlatılmadı.');
+    box.innerHTML = '<div class="zt-box" style="border-left-color:var(--accent);margin-top:0">' +
+      '<div class="zt-head"><b>TÜM PORTFÖYLER · KALAN ZEKAT</b></div>' +
+      '<div class="zt-sum"><div class="lbl">Toplam kalan zekat borcu</div><div class="big">' + big + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' +
+      rows + '</div>';
+  }
+
+  /* ---- ödemeyi taşı ---- */
+  let moveId = null;
+  function openMove(id) {
+    const z = zk();
+    const pay = z.payments.find(p => p.id === id);
+    if (!pay) return;
+    moveId = id;
+    const main = pay.unit === 'TRY' ? formatTL(pay.qty) : fmtU(pay.qty, pay.unit);
+    document.getElementById('moveInfo').innerHTML = fmtDate(pay.date) + ' · <b>' + main + '</b>' + (pay.note ? '<br>' + esc(pay.note) : '');
+    const sel = document.getElementById('moveSel');
+    sel.innerHTML = sortedPeriods(true).map(p => '<option value="' + p.id + '">' + esc(p.name) + ' (' + fmtDate(p.date) + ')</option>').join('') +
+      '<option value="none">Avans (dönem yok)</option>';
+    sel.value = pay.pid == null ? 'none' : String(pay.pid);
+    updMovePreview();
+    document.getElementById('moveModal').classList.add('active');
+  }
+  function closeMove() { document.getElementById('moveModal').classList.remove('active'); moveId = null; }
+  function updMovePreview() {
+    const z = zk();
+    const pay = z.payments.find(p => p.id === moveId);
+    if (!pay) return;
+    const v = document.getElementById('moveSel').value;
+    const per = v === 'none' ? null : z.periods.find(p => p.id === parseInt(v, 10));
+    document.getElementById('movePrev').innerHTML = per
+      ? 'Bu döneme sayılacak: <b>' + fmtU(payIn(pay, per.unit), per.unit) + '</b> (' + esc(per.name) + ')'
+      : 'Avans olarak kalacak, yeni dönem başlayınca sayılır.';
+  }
+  function saveMove() {
+    const z = zk();
+    const pay = z.payments.find(p => p.id === moveId);
+    if (pay) {
+      const v = document.getElementById('moveSel').value;
+      pay.pid = v === 'none' ? null : parseInt(v, 10);
+      saveState();
+    }
+    closeMove();
+    renderAll();
+  }
+
+  /* ---- yedekle / geri yükle ---- */
+  function buildBackup() {
+    saveState();
+    return JSON.stringify({ app: 'zekat-portfoy', version: 1, exportedAt: new Date().toISOString(), nisabType: nisabType, catalog: catalog, pfState: pfState });
+  }
+  function renderBackup() {
+    renderSecurity();
+    document.getElementById('bkOut').value = buildBackup();
+    document.getElementById('bkOutMsg').innerText = '';
+    document.getElementById('bkInMsg').innerText = '';
+  }
+  async function exportCopy() {
+    const ta = document.getElementById('bkOut');
+    const msg = document.getElementById('bkOutMsg');
+    ta.value = buildBackup();
+    msg.style.color = 'var(--green)';
+    try {
+      await navigator.clipboard.writeText(ta.value);
+      msg.innerText = 'Yedek kopyalandı. Bir not uygulamasına yapıştırıp saklayın.';
+      return;
+    } catch (e) {}
+    try {
+      ta.removeAttribute('readonly'); ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      ta.setAttribute('readonly', 'readonly');
+      if (ok) { msg.innerText = 'Yedek kopyalandı. Bir not uygulamasına yapıştırıp saklayın.'; return; }
+    } catch (e) {}
+    msg.style.color = 'var(--red)';
+    msg.innerText = 'Otomatik kopyalanamadı. Kutudaki metni basılı tutup elle kopyalayın.';
+  }
+  async function exportFile() {
+    const text = buildBackup();
+    const name = 'zekat-yedek-' + todayStr() + '.json';
+    const msg = document.getElementById('bkOutMsg');
+    msg.style.color = 'var(--green)';
+    try {
+      if (window.claude && window.claude.use) {
+        const dl = await window.claude.use('downloads');
+        if (dl) { await dl.save({ filename: name, data: text }); msg.innerText = 'Dosya kaydedildi: ' + name; return; }
+      }
+    } catch (e) {}
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      msg.innerText = 'Dosya indirme başlatıldı. İndirilmezse "Yedeği kopyala" yöntemini kullanın.';
+    } catch (e) {
+      msg.style.color = 'var(--red)';
+      msg.innerText = 'Dosya kaydedilemedi. "Yedeği kopyala" yöntemini kullanın.';
+    }
+  }
+  function importFileChosen(inp) {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { document.getElementById('bkIn').value = String(r.result || ''); document.getElementById('bkInMsg').innerText = 'Dosya okundu. "Geri yükle"ye basın.'; document.getElementById('bkInMsg').style.color = 'var(--green)'; };
+    r.onerror = () => { document.getElementById('bkInMsg').innerText = 'Dosya okunamadı.'; document.getElementById('bkInMsg').style.color = 'var(--red)'; };
+    r.readAsText(f);
+  }
+  function importRestore() {
+    const msg = document.getElementById('bkInMsg');
+    msg.style.color = 'var(--red)';
+    let obj;
+    try { obj = JSON.parse(document.getElementById('bkIn').value.trim()); } catch (e) { msg.innerText = 'Yedek metni okunamadı. Tamamını yapıştırdığınızdan emin olun.'; return; }
+    if (!obj || obj.app !== 'zekat-portfoy' || !obj.pfState || !Array.isArray(obj.pfState.list) || !obj.pfState.list.length || !Array.isArray(obj.catalog)) {
+      msg.innerText = 'Bu bir geçerli yedek değil.'; return;
+    }
+    const list = obj.pfState.list.slice(0, MAX_PF).filter(p => p && typeof p.id === 'number');
+    if (!list.length) { msg.innerText = 'Yedekte portföy bulunamadı.'; return; }
+    list.forEach(p => { if (!Array.isArray(p.entries)) p.entries = []; p.name = String(p.name || 'Portföy').slice(0, 30); });
+    pfState = {
+      active: list.some(p => p.id === obj.pfState.active) ? obj.pfState.active : list[0].id,
+      nextId: Math.max(obj.pfState.nextId || 1, ...list.map(p => p.id + 1)),
+      list: list
+    };
+    catalog = obj.catalog;
+    nisabType = obj.nisabType === 'silver' ? 'silver' : 'gold';
+    try { localStorage.setItem('pf_nisab', nisabType); } catch (e) {}
+    entries = activePf().entries;
+    saveState();
+    view = 'pf';
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function parseTR(str) {
+    return parseFloat(String(str || '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, ''));
+  }
+
+  function setStatus(text, color) {
+    ['statusText', 'ratesStatus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.innerText = text; el.style.color = color; }
+    });
+  }
+
+  async function getJson(url, ms) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms || 12000);
+    try {
+      const r = await fetch(url, { signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  // Tarayıcı bazı servislere doğrudan erişimi engelleyebilir (CORS). Doğrudan ve aracı servisler AYNI ANDA denenir, ilk gelen kazanır.
+  const ROUTES = [
+    { n: 'doğrudan', f: u => u },
+    { n: 'allorigins', f: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+    { n: 'corsproxy', f: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u) },
+    { n: 'codetabs', f: u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
+    { n: 'thingproxy', f: u => 'https://thingproxy.freeboard.io/fetch/' + u }
+  ];
+
+  function errText(e) {
+    if (e && e.name === 'AbortError') return 'zaman aşımı';
+    return String(e && e.message || e).slice(0, 40);
+  }
+
+  // APK (Capacitor) içinde yerel HTTP varsa CORS engeli olmadan istek atılır.
+  function nativeHttp() {
+    try {
+      const C = window.Capacitor;
+      if (C && C.Plugins && C.Plugins.CapacitorHttp) return C.Plugins.CapacitorHttp;
+    } catch (e) {}
+    return null;
+  }
+
+  function getJsonAny(url, ms, errs) {
+    const routes = ROUTES.slice();
+    const nat = nativeHttp();
+    if (nat) {
+      routes.unshift({
+        n: 'yerel',
+        run: u => nat.get({ url: u, headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }, connectTimeout: ms, readTimeout: ms })
+          .then(r => {
+            if (r.status < 200 || r.status >= 300) throw new Error('HTTP ' + r.status);
+            return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+          })
+      });
+    }
+    return new Promise((resolve, reject) => {
+      let pending = routes.length, finished = false;
+      const ctls = [];
+      routes.forEach(rt => {
+        const ctl = new AbortController();
+        ctls.push(ctl);
+        const t = setTimeout(() => ctl.abort(), ms);
+        const req = rt.run
+          ? rt.run(url)
+          : fetch(rt.f(url), { signal: ctl.signal }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        Promise.resolve(req)
+          .then(j => {
+            clearTimeout(t);
+            if (finished) return;
+            finished = true;
+            ctls.forEach(c => { try { c.abort(); } catch (e) {} });
+            resolve(j);
+          })
+          .catch(e => {
+            clearTimeout(t);
+            if (!finished) errs[rt.n] = errText(e);
+            if (--pending === 0 && !finished) reject(new Error('tüm yollar başarısız'));
+          });
+      });
+    });
+  }
+
+  function fmtErrs(o) { return Object.keys(o).map(k => k + ': ' + o[k]).join(', '); }
+
+  // Hisse fiyatı: gecikmeli veya bir önceki kapanış olabilir. Önce Yahoo (hisse başına küçük istek), olmazsa Midas BIST listesi.
+  async function fetchStockPrices() {
+    const stocks = catalog.filter(c => c.cat === 'stock' && c.symbol);
+    const res = { total: stocks.length, updated: 0, err: '' };
+    if (!stocks.length) return res;
+    const done = new Set();
+    const errsY = {}, errsM = {};
+
+    await Promise.all(stocks.map(async it => {
+      try {
+        const sym = it.symbol.includes('.') ? it.symbol : it.symbol + '.IS';
+        const j = await getJsonAny('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=5d', 10000, errsY);
+        const m = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+        const price = m && [m.regularMarketPrice, m.chartPreviousClose].find(v => typeof v === 'number' && v > 0);
+        if (price) { it.buy = price; it.pts = Date.now(); done.add(it.id); }
+      } catch (e) {}
+    }));
+
+    if (done.size < stocks.length) {
+      try {
+        const list = await getJsonAny('https://www.getmidas.com/wp-json/midas-api/v1/midas_table_data?sortId=&return=table', 25000, errsM);
+        const map = {};
+        (Array.isArray(list) ? list : []).forEach(r => { if (r && r.Code) map[String(r.Code).toUpperCase()] = r; });
+        stocks.filter(it => !done.has(it.id)).forEach(it => {
+          const r = map[it.symbol.toUpperCase().split('.')[0]];
+          if (!r) return;
+          const price = [r.Last, r.Close, r.PreviousClose].find(v => typeof v === 'number' && v > 0);
+          if (price) {
+            it.buy = price;
+            it.pts = (typeof r.DateTime === 'number' && r.DateTime > 0) ? r.DateTime : Date.now();
+            done.add(it.id);
+          }
+        });
+      } catch (e) {}
+    }
+
+    res.updated = done.size;
+    if (res.updated < res.total) {
+      res.err = (Object.keys(errsY).length ? 'Yahoo → ' + fmtErrs(errsY) : '') + (Object.keys(errsM).length ? ' | Midas → ' + fmtErrs(errsM) : '');
+    }
+    return res;
+  }
+
+  async function fetchRates() {
+    setStatus('Kurlar güncelleniyor...', '#f59e0b');
+    let rateOk = false, updatedCount = 0;
+
+    try {
+      const res = await fetch('https://finans.truncgil.com/today.json');
+      const data = await res.json();
+
+      catalog.forEach(item => {
+        for (const key of item.apiKeys) {
+          if (data[key] && data[key]['Alış']) {
+            const parsed = parseTR(data[key]['Alış']);
+            if (!isNaN(parsed) && parsed > 0) {
+              item.buy = parsed;
+              updatedCount++;
+            }
+            const sp = parseTR(data[key]['Satış']);
+            if (!isNaN(sp) && sp > 0) item.sell = sp;
+            const rawChg = String(data[key]['Değişim'] || '');
+            const cv = parseTR(rawChg.replace('-', ''));
+            if (rawChg && !isNaN(cv)) item.chg = rawChg.includes('-') ? -cv : cv;
+          }
+        }
+      });
+      rateOk = true;
+    } catch (err) {}
+
+    if (catalog.some(c => c.cat === 'stock')) setStatus('Hisse fiyatları alınıyor...', '#f59e0b');
+    const st = await fetchStockPrices();
+
+    if (rateOk || st.updated) {
+      saveState();
+      renderAll();
+    }
+    let text = rateOk
+      ? `Güncellendi (${new Date().toLocaleTimeString('tr-TR')}) - ${updatedCount} kur canlı çekildi`
+      : 'Canlı kur alınamadı, kayıtlı son kurlar gösteriliyor';
+    if (st.total) {
+      text += st.updated === st.total ? ` · ${st.updated} hisse fiyatı güncellendi`
+        : st.updated ? ` · ${st.updated}/${st.total} hisse güncellendi, kalanlar elle`
+        : ` · hisse fiyatı çekilemedi${st.err ? ' (' + st.err + ')' : ''}, elle girilen fiyatlar kullanılıyor`;
+    }
+    setStatus(text, (rateOk || st.updated) ? '#10b981' : '#94a3b8');
+  }
+
+  /* ================= GÜVENLİK: PIN + PARMAK İZİ ================= */
+  const AUTO_LOCK_MS = 60 * 1000;
+  const PIN_LEN = 4;
+
+  // SHA-256 (saf JS, ek paket gerekmez)
+  const SHA_K = [], SHA_H0 = [];
+  (function () {
+    const fr = x => Math.floor((x - Math.floor(x)) * 4294967296) | 0;
+    let n = 2, c = 0;
+    while (c < 64) {
+      let pr = true;
+      for (let i = 2; i * i <= n; i++) { if (n % i === 0) { pr = false; break; } }
+      if (pr) { if (c < 8) SHA_H0.push(fr(Math.sqrt(n))); SHA_K.push(fr(Math.cbrt(n))); c++; }
+      n++;
+    }
+  })();
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256(msg) {
+    const bytes = Array.from(unescape(encodeURIComponent(msg))).map(ch => ch.charCodeAt(0));
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    const H = SHA_H0.slice(), w = new Array(64);
+    for (let i = 0; i < bytes.length; i += 64) {
+      for (let t = 0; t < 16; t++) w[t] = (bytes[i + 4 * t] << 24) | (bytes[i + 4 * t + 1] << 16) | (bytes[i + 4 * t + 2] << 8) | bytes[i + 4 * t + 3];
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA_K[t] + w[t]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  function hashPin(pin, salt) {
+    let h = sha256(salt + ':' + pin);
+    for (let i = 0; i < 3000; i++) h = sha256(h + salt);
+    return h;
+  }
+  function randomSalt() {
+    try { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(''); }
+    catch (e) { return sha256(String(Math.random()) + Date.now()); }
+  }
+
+  let sec = load('pf_security_v1', { salt: '', hash: '', bio: false, fails: 0, until: 0 });
+  function saveSec() { try { localStorage.setItem('pf_security_v1', JSON.stringify(sec)); } catch (e) {} }
+  function pinSet() { return !!(sec.salt && sec.hash); }
+
+  let lk = { mode: 'unlock', buf: '', first: '', cancelable: false };
+  let lkTimer = null, bioAsked = false;
+
+  function isLocked() { return document.body.classList.contains('locked'); }
+
+  /* ---- parmak izi (yalnızca APK içinde) ---- */
+  function bioPlugin() {
+    try {
+      const C = window.Capacitor;
+      if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.BiometricAuthNative) return C.Plugins.BiometricAuthNative;
+    } catch (e) {}
+    return null;
+  }
+  async function bioAvailable() {
+    const b = bioPlugin();
+    if (!b) return false;
+    try { const r = await b.checkBiometry(); return !!(r && r.isAvailable); } catch (e) { return false; }
+  }
+  async function bioPrompt() {
+    const b = bioPlugin();
+    if (!b) return false;
+    try {
+      await b.internalAuthenticate({ reason: 'Zekat Takip kilidini açın', androidTitle: 'Zekat Takip', androidSubtitle: 'Parmak izinizi okutun', cancelTitle: 'PIN kullan', allowDeviceCredential: false });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---- kilit ekranı ---- */
+  function lockTexts() {
+    switch (lk.mode) {
+      case 'setup1': return ['PIN belirleyin', 'Verilerinizi korumak için ' + PIN_LEN + ' haneli bir PIN seçin. PIN\'i unutursanız sıfırlama yoktur.'];
+      case 'setup2': case 'new2': return ['PIN\'i tekrar girin', 'Aynı PIN\'i bir kez daha girin.'];
+      case 'verify': return ['Mevcut PIN', 'PIN değiştirmek için önce mevcut PIN\'i girin.'];
+      case 'new1': return ['Yeni PIN', 'Yeni ' + PIN_LEN + ' haneli PIN\'i girin.'];
+      default: return ['PIN girin', 'Zekat Takip kilitli'];
+    }
+  }
+
+  function buildPad() {
+    const pad = document.getElementById('lkPad');
+    pad.innerHTML = '';
+    const mk = (label, cls, fn, id) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; if (cls) b.className = cls; if (id) b.id = id;
+      b.onclick = fn; pad.appendChild(b); return b;
+    };
+    for (let i = 1; i <= 9; i++) mk(String(i), '', () => lkDigit(String(i)));
+    mk('☝', 'ghost', () => { bioAsked = true; tryBio(); }, 'lkBio');
+    mk('0', '', () => lkDigit('0'));
+    mk('⌫', 'ghost', lkBack);
+  }
+
+  async function updateBioButton() {
+    const btn = document.getElementById('lkBio');
+    if (!btn) return;
+    const show = lk.mode === 'unlock' && sec.bio && !!bioPlugin();
+    btn.style.visibility = show ? 'visible' : 'hidden';
+    btn.title = 'Parmak izi ile aç';
+  }
+
+  function renderLock() {
+    const t = lockTexts();
+    document.getElementById('lkTitle').textContent = t[0];
+    document.getElementById('lkSub').textContent = t[1];
+    document.getElementById('lkCancel').style.display = lk.cancelable ? '' : 'none';
+    drawDots();
+    updateBioButton();
+    checkLockout();
+  }
+
+  function drawDots() {
+    document.querySelectorAll('#lkDots i').forEach((el, i) => el.classList.toggle('on', i < lk.buf.length));
+  }
+
+  function lockoutLeft() { return Math.max(0, Math.ceil((sec.until - Date.now()) / 1000)); }
+
+  function checkLockout() {
+    clearInterval(lkTimer);
+    const msg = document.getElementById('lkMsg');
+    const pads = document.querySelectorAll('#lkPad button');
+    const left = lockoutLeft();
+    if ((lk.mode === 'unlock' || lk.mode === 'verify') && left > 0) {
+      pads.forEach(b => { b.disabled = true; });
+      const tick = () => {
+        const l = lockoutLeft();
+        if (l <= 0) { clearInterval(lkTimer); msg.textContent = ''; document.querySelectorAll('#lkPad button').forEach(b => { b.disabled = false; }); return; }
+        msg.textContent = 'Çok fazla yanlış deneme. ' + (l >= 60 ? Math.ceil(l / 60) + ' dk' : l + ' sn') + ' bekleyin.';
+      };
+      tick();
+      lkTimer = setInterval(tick, 1000);
+    } else {
+      pads.forEach(b => { b.disabled = false; });
+    }
+  }
+
+  function showLock(mode, cancelable) {
+    lk = { mode: mode, buf: '', first: '', cancelable: !!cancelable };
+    document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+    document.body.classList.remove('cover');
+    document.body.classList.add('locked');
+    document.getElementById('lkMsg').textContent = '';
+    renderLock();
+  }
+
+  function lockApp() {
+    if (!pinSet()) { showLock('setup1', false); return; }
+    bioAsked = false;
+    showLock('unlock', false);
+    maybeAutoBio();
+  }
+
+  function maybeAutoBio() {
+    if (lk.mode === 'unlock' && sec.bio && bioPlugin() && !bioAsked) { bioAsked = true; setTimeout(tryBio, 250); }
+  }
+
+  async function tryBio() {
+    if (!isLocked() || lk.mode !== 'unlock' || lockoutLeft() > 0) return;
+    if (await bioPrompt()) { sec.fails = 0; sec.until = 0; saveSec(); unlockApp(); }
+  }
+
+  function unlockApp() {
+    clearInterval(lkTimer);
+    document.body.classList.remove('locked');
+    document.body.classList.remove('cover');
+    lk.buf = '';
+    window.scrollTo(0, 0);
+    renderAll();
+  }
+
+  function cancelLock() {
+    if (!lk.cancelable) return;
+    clearInterval(lkTimer);
+    document.body.classList.remove('locked');
+    renderAll();
+  }
+
+  function lkMessage(t) { document.getElementById('lkMsg').textContent = t; }
+
+  function lkBack() { if (lk.buf.length) { lk.buf = lk.buf.slice(0, -1); drawDots(); } }
+
+  function lkDigit(d) {
+    if (!isLocked()) return;
+    if ((lk.mode === 'unlock' || lk.mode === 'verify') && lockoutLeft() > 0) return;
+    if (lk.buf.length >= PIN_LEN) return;
+    lk.buf += d;
+    document.getElementById('lkMsg').textContent = '';
+    drawDots();
+    if (lk.buf.length === PIN_LEN) setTimeout(lkProcess, 120);
+  }
+
+  function lkWrong() {
+    sec.fails = (sec.fails || 0) + 1;
+    let wait = 0;
+    if (sec.fails >= 3) wait = Math.min(900, 30 * Math.pow(2, sec.fails - 3));
+    sec.until = wait ? Date.now() + wait * 1000 : 0;
+    saveSec();
+    const dots = document.getElementById('lkDots');
+    dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+    lk.buf = '';
+    drawDots();
+    if (wait) checkLockout(); else lkMessage('Yanlış PIN. Kalan hak: ' + (3 - sec.fails));
+  }
+
+  function lkProcess() {
+    const pin = lk.buf;
+    if (pin.length !== PIN_LEN) return;
+    const m = lk.mode;
+    if (m === 'unlock' || m === 'verify') {
+      if (lockoutLeft() > 0) { lk.buf = ''; drawDots(); return; }
+      if (hashPin(pin, sec.salt) === sec.hash) {
+        sec.fails = 0; sec.until = 0; saveSec();
+        if (m === 'unlock') unlockApp();
+        else { lk.mode = 'new1'; lk.buf = ''; renderLock(); }
+      } else lkWrong();
+    } else if (m === 'setup1' || m === 'new1') {
+      lk.first = pin; lk.mode = (m === 'setup1') ? 'setup2' : 'new2'; lk.buf = ''; renderLock();
+    } else if (m === 'setup2' || m === 'new2') {
+      if (pin === lk.first) {
+        sec.salt = randomSalt(); sec.hash = hashPin(pin, sec.salt); sec.fails = 0; sec.until = 0; saveSec();
+        const wasSetup = (m === 'setup2');
+        unlockApp();
+        if (!wasSetup) { const sm = document.getElementById('secMsg'); if (sm) { sm.style.color = 'var(--green)'; sm.textContent = 'PIN değiştirildi.'; } }
+      } else {
+        lk.mode = (m === 'setup2') ? 'setup1' : 'new1'; lk.buf = ''; lk.first = '';
+        renderLock(); lkMessage('PIN\'ler eşleşmedi, baştan girin.');
+      }
+    }
+  }
+
+  function changePin() {
+    if (!pinSet()) { showLock('setup1', false); return; }
+    showLock('verify', true);
+  }
+
+  async function renderSecurity() {
+    const btn = document.getElementById('bioBtn');
+    if (!btn) return;
+    const ok = await bioAvailable();
+    btn.style.display = ok ? '' : 'none';
+    btn.textContent = 'Parmak izi ile aç: ' + (sec.bio ? 'Açık (kapatmak için dokunun)' : 'Kapalı (açmak için dokunun)');
+  }
+
+  async function toggleBio() {
+    const msg = document.getElementById('secMsg');
+    msg.style.color = 'var(--red)';
+    if (sec.bio) { sec.bio = false; saveSec(); msg.style.color = 'var(--green)'; msg.textContent = 'Parmak izi kapatıldı.'; renderSecurity(); return; }
+    if (!(await bioAvailable())) { msg.textContent = 'Bu telefonda kayıtlı parmak izi bulunamadı. Önce telefon ayarlarından parmak izi ekleyin.'; return; }
+    if (await bioPrompt()) { sec.bio = true; saveSec(); msg.style.color = 'var(--green)'; msg.textContent = 'Parmak izi açıldı.'; }
+    else msg.textContent = 'Parmak izi doğrulanamadı, ayar değişmedi.';
+    renderSecurity();
+  }
+
+  /* ---- otomatik kilit: arka plana alındıktan 1 dk sonra ---- */
+  let hiddenAt = 0, lastBeat = Date.now();
+  function checkAutoLock() {
+    if (isLocked()) return;
+    if (hiddenAt && Date.now() - hiddenAt >= AUTO_LOCK_MS) { hiddenAt = 0; lockApp(); }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (!isLocked()) { hiddenAt = Date.now(); document.body.classList.add('cover'); }
+    } else {
+      document.body.classList.remove('cover');
+      checkAutoLock();
+      hiddenAt = 0;
+      lastBeat = Date.now();
+      maybeAutoBio();
+    }
+  });
+  // Yedek mekanizma: arka plandayken zamanlayıcı durduysa, uyanınca aradaki boşluğa bakılır.
+  setInterval(() => {
+    const now = Date.now();
+    if (!isLocked() && now - lastBeat >= AUTO_LOCK_MS) lockApp();
+    lastBeat = now;
+  }, 1000);
+  document.addEventListener('keydown', e => {
+    if (!isLocked()) return;
+    if (/^[0-9]$/.test(e.key)) lkDigit(e.key);
+    else if (e.key === 'Backspace') lkBack();
+  });
+
+  buildPad();
+  if (pinSet()) lockApp(); else showLock('setup1', false);
+
+  renderAll();
+  fetchRates();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "zekat-takip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portföy, borç ve zekat takibi",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "9.0.0",
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4"
+  }
+}
