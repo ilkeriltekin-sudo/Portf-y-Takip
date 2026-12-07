@@ -1,0 +1,45 @@
+name: APK derle
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Web dosyalarını Android projesine aktar
+        run: npx cap sync android
+
+      - name: Gradle'ı çalıştırılabilir yap
+        run: chmod +x android/gradlew
+
+      - name: APK derle
+        working-directory: android
+        run: ./gradlew assembleRelease -PversionCode=${{ github.run_number }} --no-daemon
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zekat-Takip-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
